@@ -46,7 +46,7 @@ One theme came up again and again at AutoCon. Know what you want to own and main
 
 So the interesting question is not who uses agents. It's how people relate to what the agent produced.
 
-![Split scene: on the left an engineer studies an agent's explanation of a diagram; on the right someone sends work off with a ship button.](agentic-engineer-vibe-coder-split.jpg)
+![Split scene of the same person twice: on the left they study code and two browser windows with a notebook under a lamp; on the right they send work off with a paper-plane button.](agentic-engineer-vibe-coder-split.jpg)
 
 ## The Vibe Coder
 
