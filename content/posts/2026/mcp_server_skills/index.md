@@ -1,13 +1,13 @@
 ---
 # TODO(Josh): set the real publish date before flipping draft to false.
-date: 2026-11-27
+date: 2026-11-28
 slug: mcp-server-skills
 draft: true
-title: "Skills Can Now Ship Inside Your MCP Server"
+title: "How the MCP Skills Extension Works"
 summary: >
-  The MCP Skills extension lets a server hand an agent its how-to instructions
-  along with its tools. I walk through what changed, build a small Nautobot
-  example with FastMCP, and look at where I would be careful.
+  A technical look at the MCP Skills extension: how a server advertises and
+  serves Agent Skills, how clients discover, fetch, and approve them, current
+  SDK and client support, and a FastMCP example I ran locally.
 categories:
   - automation
   - ai
@@ -18,8 +18,7 @@ tags:
   - nautobot
 toc: true
 author: jvanderaa
-# TODO(Josh): add feature.png to this folder (or let Grok Bot generate one) and
-# fill in coverAlt / coverCaption to match.
+# TODO(Josh): add feature.png to this folder and fill in coverAlt / coverCaption.
 coverAlt: >
   TODO
 coverCaption: "TODO"
@@ -27,39 +26,25 @@ params:
   showComments: true
 ---
 
-<!-- TODO(Josh): Replace or tweak this opening with your own moment. What made
-you notice this? A specific MCP server you use, a skill you keep copying
-between machines, a conversation at AutoCon? -->
+<!-- TODO(Josh): add a short personal intro line here if you want one. -->
 
-I've been using MCP (Model Context Protocol) servers and Agent Skills together for a while now. The MCP server is how my agent gets to Nautobot or GitHub, and the skill is where I write down how I actually want that work done. What has bugged me is that they live in two different places. The server is something I connect to, and the skills are files I copy around and try to remember to update.
-
-That is changing. MCP now has a Skills extension, so a server can hand the agent its skills right along with its tools. I wanted to see how it works, so I built a small Nautobot example with FastMCP. Here is what I found.
+A Model Context Protocol (MCP) server can expose tools, resources, and prompts. It can also serve Agent Skills, the same `SKILL.md` folders described by the [Agent Skills specification](https://agentskills.io/specification). This post covers how that extension works on the wire, which SDKs and clients support it, a FastMCP example I ran locally, and the security rules hosts have to follow.
 
 <!-- more -->
 
-## Tools vs Skills
+## What the extension is
 
-If you haven't spent time with both yet, here is the quick version. An MCP server gives an AI agent tools: look up a device, query an IP prefix, run a Job. That covers what the agent is able to do.
+The work is [SEP-2640: Skills Extension](https://modelcontextprotocol.io/seps/2640-skills-extension), written by the [Skills Over MCP Working Group](https://github.com/modelcontextprotocol/ext-skills). The proposal was opened on April 23, 2026. The [pull request merged on September 13, 2026](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2640). The SEP is Final.
 
-A [skill](https://agentskills.io/specification) is a folder with a `SKILL.md` file in it. The top of the file has YAML front matter with a `name` and a `description`, and below that are the instructions in Markdown. You can drop reference docs, templates, or scripts into the folder too. The agent only looks at the name and description to start. It reads the full instructions when a task needs them, and it only opens the extra files if the instructions tell it to. The spec calls this progressive disclosure. For me it just means I'm not burning context on instructions that have nothing to do with what I asked.
+The extension itself is still at the Beta stage of the [MCP extension lifecycle](https://modelcontextprotocol.io/seps/3392-extension-lifecycle). A Beta revision may include breaking changes. If you need a fixed copy of the spec, pin to a commit in the [ext-skills](https://github.com/modelcontextprotocol/ext-skills) repository. The current specification is written against MCP base protocol revision `2026-07-28`. The extension identifier is `io.modelcontextprotocol/skills`.
 
-So the tools are the what, and the skill is the how: which tools, what order, and what "good" looks like for my environment.
+The extension does not define a new skill format. A skill is still a folder with a `SKILL.md` file at the root. That file starts with YAML front matter that has at least `name` and `description`. The folder may also hold reference files, templates, and scripts. MCP only defines how those files are advertised and read over the protocol.
 
-## Two Things to Keep in Sync
+## How it works
 
-Until now these have shipped separately. A good example of this is the community [nautobot-mcp-cli](https://github.com/latuannetnam/nautobot-mcp-cli) project. It has an MCP server for Nautobot, and it also has a set of skills in the repo. To get the skills you run an install script that copies them into your home directory, and the README says to run it again after each `git pull`.
+### Advertising support
 
-That's fine when it is just me on my laptop. Once a team is sharing a server, it gets messy. Someone upgrades the server, a tool's arguments change, and the skill sitting on my laptop still describes the old behavior. And if the agent is running in a browser or on a phone, there's no home directory to copy anything into in the first place.
-
-## SEP-2640: The Skills Extension
-
-The change came in through [SEP-2640](https://modelcontextprotocol.io/seps/2640-skills-extension) from the [Skills Over MCP Working Group](https://github.com/modelcontextprotocol/ext-skills). It was opened on April 23, 2026, and the [pull request merged on September 13, 2026](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2640). The SEP is Final. The extension is still at Beta in the MCP extension lifecycle though, so I expect a few revisions as more clients pick it up.
-
-The extension is called `io.modelcontextprotocol/skills`, and the spec targets MCP protocol revision `2026-07-28`. I like that the working group didn't add a brand new primitive for this. Skills are files, and MCP already has Resources for serving files, so they built on that.
-
-Each file in a skill folder becomes a resource with a URI like `skill://<skill-path>/<file-path>`, and the main file is always `skill://<skill-path>/SKILL.md`. A server that supports the extension says so in its capabilities and implements two methods. `skills/list` returns the skills it has, and `skills/get` returns a single skill by URI. Every entry includes the front matter as written, plus a list of every file in the skill with its SHA-256 digest and size. There's also an optional `resources/directory/read` method for browsing a skill folder, which the server turns on with `directoryRead: true`. The file contents come back through the normal `resources/read` call when the agent actually needs them.
-
-This is the capability block from the [extension overview](https://modelcontextprotocol.io/extensions/skills/overview):
+A server that serves skills declares the `resources` capability and the `io.modelcontextprotocol/skills` extension in `server/discover`. This is the example from the [extension overview](https://modelcontextprotocol.io/extensions/skills/overview):
 
 ```json
 {
@@ -74,13 +59,43 @@ This is the capability block from the [extension overview](https://modelcontextp
 }
 ```
 
-The skill format is left to the Agent Skills spec. MCP only covers how the skills get from the server to the agent, which means a skill folder you already have can be served as it is.
+`directoryRead` is optional and defaults to false. If the server sets it to true, it must implement `resources/directory/read`. Every server that declares the extension must implement `skills/list` and `skills/get`.
 
-## Building One With FastMCP
+### Listing and fetching
 
-The easiest way I found to try this was [FastMCP](https://gofastmcp.com/servers/skills), which added skills in version 4.2.0. I used 4.2.6. The official MCP Python SDK has the extension merged, but it wasn't in a release yet when I checked the working group's [implementations list](https://github.com/modelcontextprotocol/ext-skills/blob/main/docs/implementations.md).
+Clients call `skills/list` after they see that declaration. Each entry includes:
 
-I kept the example small: one tool and one skill. The tool pulls a device out of Nautobot, and the skill tells the agent how to audit that device against our data standards. Here is how the folder is laid out:
+- `uri`, the resource URI of the skill's `SKILL.md`
+- `frontmatter`, the YAML fields as written, including `name` and `description`
+- `resources`, a complete file list, or the string `"dynamic"` for generated content
+
+A complete manifest lists every file, including `SKILL.md`, with its URI, SHA-256 digest, and size. After paging through the list, a client has enough to present the skill, bind an approval to that exact set of files, and verify later reads. It does not need `skills/get` for a listed skill.
+
+`skills/get` returns the same entry shape for a single skill, by the URI of its `SKILL.md`. A server must answer for every skill it serves, even skills left out of a partial `skills/list`. A URI can also come from a user, from another skill, or from the server's `instructions` field. That last option is part of base MCP, so it works on clients that have not implemented the extension. The [Ansible Automation Platform MCP server](https://github.com/ansible/aap-mcp-server) uses this pointer, and documented a test of it in [pull request 209](https://github.com/ansible/aap-mcp-server/pull/209).
+
+Servers should use the `skill://` URI scheme. The usual form is `skill://<skill-path>/<file-path>`. The main file is always `skill://<skill-path>/SKILL.md`. The last segment of `<skill-path>` must match the skill's `name`. Prefix segments are optional and are for organization, such as `skill://acme/billing/refunds/SKILL.md`. A server may use another scheme. A host must not treat a URI as a skill just because of its scheme. Identity is the originating server plus the skill URI. Names are labels and are not unique across servers.
+
+### Reading files
+
+File bytes come back through the normal `resources/read` method. Relative links inside a skill resolve against that skill's root. `references/data-standards.md` in `skill://nautobot-device-audit/SKILL.md` becomes `skill://nautobot-device-audit/references/data-standards.md`.
+
+A raw `resources/read` of `SKILL.md` is not a skill load. The host has to send the read through its skill-loading path, which checks the digest against the entry and applies any required approval.
+
+### Approvals and updates
+
+When a host stores a per-skill approval, the spec requires that approval to be bound to the entry's `resources` set, every URI and digest, as observed at approval time. If a later `skills/list` or `skills/get` shows a different set, a file added, removed, or replaced, the host must treat the old approval as revoked and ask again before loading or running the skill.
+
+The host does not have to poll. If it is already acting on the skill and a file has changed, the next read fails verification. If it fetches a fresh entry, the rule above revokes the approval.
+
+A skill whose `resources` value is `"dynamic"` cannot be bound this way. Hosts may refuse to load it. They must not treat a stored approval as covering whatever the server serves later.
+
+## A FastMCP example
+
+[FastMCP](https://gofastmcp.com/servers/skills) added skills in version 4.2.0. I used 4.2.6, the current stable release as of this writing. FastMCP 4.2.7a1 is an alpha. The official MCP Python SDK has the extension merged in [pull request 3485](https://github.com/modelcontextprotocol/python-sdk/pull/3485), but not in a release yet. The latest Python SDK release is still v2.3.0.
+
+<!-- TODO(Josh): if you want this example pointed at a specific Nautobot MCP server, name the public project or lab server here. -->
+
+The example is a small server with one tool and one skill. The tool fetches a device from Nautobot. The skill tells the agent how to audit that record. Here is the folder layout:
 
 ```text
 nautobot-lab/
@@ -92,7 +107,7 @@ nautobot-lab/
             └── data-standards.md
 ```
 
-The `SKILL.md` is below. The front matter is what the agent sees when it is deciding whether to use the skill, and the numbered steps are what it follows once it does.
+`SKILL.md` holds the front matter used in discovery, and the steps the agent follows once the skill is loaded:
 
 ```markdown
 ---
@@ -108,7 +123,7 @@ description: Check that a device in Nautobot meets our data standards before it 
 4. Do not change any data in Nautobot. This skill is read-only.
 ```
 
-The actual rules are in `references/data-standards.md`. The agent doesn't read this file until it is doing an audit.
+The rules themselves sit in `references/data-standards.md`. The agent only reads this file once it is doing an audit.
 
 ```markdown
 # Device data standards
@@ -119,10 +134,7 @@ The actual rules are in `references/data-standards.md`. The agent doesn't read t
 - A primary IPv4 address is assigned.
 ```
 
-<!-- TODO(Josh): Swap these for your real standards or the naming convention
-from the OSNM book lab, if you want readers to be able to follow along. -->
-
-Next up is the server. `SkillsDirectoryProvider` picks up every skill folder under `skills/`, and the folder path turns into the skill URI. The tool itself is just a call to the Nautobot REST API.
+`SkillsDirectoryProvider` publishes every skill folder under `skills/`. The folder path becomes the skill URI. The tool is a call to the Nautobot REST API.
 
 ```python
 import os
@@ -151,7 +163,11 @@ if __name__ == "__main__":
     mcp.run()
 ```
 
-The `providers=` argument is the only line in there that has anything to do with skills. FastMCP takes care of registering the extension and the new methods. With that in place, `fastmcp list` shows the tool and the skill side by side:
+The `providers=` argument is the only skills-specific line. FastMCP registers the extension and the new methods. I ran this with FastMCP 4.2.6. There was no live Nautobot behind the tool, so this is a listing test, not an end-to-end audit.
+
+<!-- TODO(Josh): re-run this against your lab Nautobot and add a screenshot of an agent running the audit. -->
+
+`fastmcp list` showed the tool and the skill together:
 
 ```text
 $ fastmcp list server.py --skills
@@ -170,7 +186,7 @@ Skills (1)
     skill://nautobot-device-audit/references/data-standards.md (264 bytes)
 ```
 
-This is the `skills/list` entry a client gets back. Each file has a digest, so the client can check that what it reads later is the same thing it was shown.
+This is the `skills/list` entry a client gets back. Each file has a digest, so the client can check that a later read matches what it was shown:
 
 ```json
 {
@@ -194,51 +210,76 @@ This is the `skills/list` entry a client gets back. Each file has a digest, so t
 }
 ```
 
-<!-- TODO(Josh): The output above came from a test run of this exact code with
-FastMCP 4.2.6 (no live Nautobot behind it). Re-run it in your lab, ideally
-against the OSNM book Nautobot, and add a screenshot of an agent actually
-running the audit. -->
+When the skill files change, the digests in the next listing change with them.
 
-When I want to change the skill, I edit the folder and redeploy the server. Anyone who connects after that gets the new version. The digests change too, so the client can tell it's looking at something different.
+## SDK and client support
 
-## Client Support
+I re-checked the working group's [implementations list](https://github.com/modelcontextprotocol/ext-skills/blob/main/docs/implementations.md) and the official [extension client matrix](https://modelcontextprotocol.io/extensions/client-matrix) on November 28, 2026. These lists move quickly.
 
-The server is only half of this. The agent you're using has to support the extension as well, and that is still rolling out.
+### SDKs
 
-VS Code is one of the first ones there. Microsoft [posted on November 18, 2026](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/skills-over-mcp-are-now-available-in-vs-code/4574580) that VS Code 1.147 and newer can load skills from an MCP server in GitHub Copilot. The skills show up as slash commands, and VS Code asks you before it loads skills from a server. You can allow it once or always.
+- TypeScript SDK v2.4.0, released October 23, 2026, as `ext/skills`
+- C# SDK v2.4.0, released November 7, 2026, as the experimental `ModelContextProtocol.Extensions.Skills` package
+- Rust SDK (rmcp), first shipped in 3.9.0, with a directory loader since 3.10.0. The current release is 3.12.0
+- Ruby SDK, first shipped in v1.9.0 on November 3, 2026. The current release is v1.12.0
+- FastMCP v4.2.0 and later. I used 4.2.6
+- Official Python SDK, merged on October 11, 2026, not in a release yet. The latest release is still v2.3.0
+- Official Go SDK, [pull request 1238](https://github.com/modelcontextprotocol/go-sdk/pull/1238) merged November 27, 2026, on `main`, not in a release yet. The latest tag is `v1.9.0-pre.1`, which predates the merge
+- Official Java SDK, still in progress, [pull request 1141](https://github.com/modelcontextprotocol/java-sdk/pull/1141) is open
 
-<!-- TODO(Josh): If you try this in VS Code (or another client you use), add a
-screenshot of the slash command and the consent prompt here. -->
+### Clients
 
-When I looked at the [implementations list](https://github.com/modelcontextprotocol/ext-skills/blob/main/docs/implementations.md) and the [extension client matrix](https://modelcontextprotocol.io/extensions/client-matrix), the SDK side had it in TypeScript v2.4.0, C# v2.4.0, Rust (rmcp) v3.9.0, Ruby v1.9.0, and FastMCP v4.2.0. Python was merged but not released, and Go and Java were still in progress. For hosts, VS Code and Claude Code were listed with beta support, ChatGPT and Codex were listed as planned, and a bunch of others had pull requests open. On the server side, the GitHub MCP Server has it as an opt-in since v2.2.0, and Cloudflare and Hugging Face are already serving skills. That list is changing week to week, so check it before you count on a particular client.
+The official matrix marks Skills support for Claude on the web, Claude Code, VS Code with GitHub Copilot, MCPJam, Archestra.AI, mcpc, Glean, mcp-use, and OpenCode. It marks ChatGPT, fast-agent, and MCP Inspector as partial. Cursor is not marked.
 
-## What About Network Automation?
+The implementations list is more specific in a few places, and it does not always agree with the matrix:
 
-The one that got my attention is the [Ansible Automation Platform (AAP) MCP server](https://github.com/ansible/aap-mcp-server). They [merged support for serving AAP platform skills](https://github.com/ansible/aap-mcp-server/pull/209) on October 28, 2026, turned off by default, and then on November 3 a follow-up [put skill serving under admin control](https://github.com/ansible/aap-mcp-server/pull/213).
+- VS Code 1.147 and later, on by default, with per-server consent. Microsoft [announced this on November 18, 2026](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/skills-over-mcp-are-now-available-in-vs-code/4574580).
+- Claude Code, public beta since v2.1.331. Skills run as `/<server>:<skill>`, with per-version approval. See the [Claude Code MCP docs](https://code.claude.com/docs/en/mcp#use-skills-from-mcp-servers).
+- Claude on the web, public beta for connectors, on by default for Pro, Max, and Ultra plans, per the implementations list.
+- ChatGPT and Codex are listed as planned on the implementations list. That list says skill import at plugin submission was rolled back in November 2026 until support ships across both products. The official matrix still marks ChatGPT as partial.
+- OpenCode is marked supported on the official matrix. The implementations list still has it as in progress, behind the `mcp_skills` flag.
 
-There's a test written up in that first pull request that I thought was worth calling out. They asked a client "is my AAP platform healthy?" against a server with a skill written for pretty much that exact question. When the server didn't point the client to the skill, the client never found it. It answered that everything reported healthy, and the platform actually had a failing inventory source. When the server pointed to the skill in its `instructions` field, the client read the skill first. The `instructions` field is part of base MCP, so this works even on clients that don't support the extension yet. If I were building one of these, I would add that pointer.
+On the server side, the [GitHub MCP Server](https://github.com/github/github-mcp-server) has made this an opt-in since v2.2.0. v2.3.0 is current. The Ansible Automation Platform MCP server [merged skill serving](https://github.com/ansible/aap-mcp-server/pull/209) on October 28, 2026, off by default, and [put it under administrative control](https://github.com/ansible/aap-mcp-server/pull/213) on November 3.
 
-This is the part I'm excited about for our space. Whoever runs Nautobot or AAP in an organization already decides which tools the agent gets to use. Now that same team can ship the how-to along with it. I can picture a device audit like the one above, a Golden Config compliance review that knows which features matter to you and what an acceptable exception is, or a new-site onboarding skill that runs the right Jobs in the right order.
+## Security
 
-<!-- TODO(Josh): Do you want to name a specific server here? For example, your
-own lab server, or a public project. Keep anything from Network to Code
-internal work out unless it is already public. -->
+The spec treats MCP-served skill content as untrusted model input. Connecting to a server does not make its skills authoritative. Hosts must treat these skills as higher risk than a remote tool call.
 
-## Be Careful What You Load
+Other host requirements from the [security considerations](https://github.com/modelcontextprotocol/ext-skills/blob/main/specification/beta/skills.mdx) include:
 
-A skill is a set of instructions that goes straight to the model. That makes it a prompt injection risk, and the spec doesn't shy away from that in its [security considerations](https://github.com/modelcontextprotocol/ext-skills/blob/main/specification/beta/skills.mdx). The host is supposed to treat skills from an MCP server as untrusted, and as riskier than a remote tool call. It has to label a skill with the server it came from rather than mixing it in with your local skills. A served skill can't get code running on your machine without you approving that skill, and its `allowed-tools` front matter is ignored unless you approve that too. Approvals are tied to the file digests, so if the server changes the content, you get asked again.
+- Tag skill content with the server it came from. Do not present it as a local filesystem skill.
+- Do not let a served skill cause host-side code execution without explicit per-skill approval.
+- Ignore front matter that widens tool or filesystem permissions, including `allowed-tools`, unless the user approved that grant for that skill.
+- Resolve skill names per server. A name is not unique, and one server must not silently replace a same-named skill from another origin, including local skills.
+- Digests confirm that the bytes match the entry. They are not a trust signal about the server. They are unsigned and come from the same server as the content.
 
-The digests only tell you that what you read matches the list the server gave you. They say nothing about whether the server itself is trustworthy, and the spec calls that out. I'm going to treat these the same way I treat an Ansible playbook from someone else's repo. Read it before you run it, and only connect to servers you'd already trust on your network.
+Read a skill before you use it. Only connect to servers you already trust.
 
-The working group was also honest about when you don't need any of this. In the [September 22 meeting notes](https://github.com/modelcontextprotocol/modelcontextprotocol/discussions/3388), the guidance was that if everything already runs through a local CLI that has its own access controls, you may not need to bring MCP into it at all. It pays off more when the agent is running somewhere without a file system, or when a team is sharing a server.
+## Trying it in VS Code
 
-## Summary
+Here is how to try it in VS Code 1.147 or later with GitHub Copilot, following Microsoft's [announcement](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/skills-over-mcp-are-now-available-in-vs-code/4574580).
 
-With the Skills extension, an MCP server can publish skills next to its tools through `skills/list`, `skills/get`, and `skill://` resources, with a digest on each file. The SEP is final, the extension is in Beta, and clients are still catching up. If you already run an MCP server and have a folder of skills you keep copying around, I think it's worth trying now. In FastMCP it was one line for me.
+1. Confirm VS Code is 1.147 or later. Skills over MCP is on by default. The setting is `chat.agentHost.mcpSkills.enabled`.
+2. Run the server over HTTP, for example `fastmcp run server.py --transport http --port 8000`.
+3. Add the server to `~/.copilot/mcp-config.json`:
 
-<!-- TODO(Josh): Your take goes here. Do you think skills over MCP replaces
-plugin bundles and copied skill folders, or do they live side by side for a
-while? Is this how you want vendors shipping "best practice" for their
-platforms? -->
+```json
+{
+  "mcpServers": {
+    "nautobot-lab": {
+      "type": "http",
+      "url": "http://localhost:8000/mcp",
+      "tools": ["*"]
+    }
+  }
+}
+```
+
+4. Start a new chat and type `/`. The server's skills show up as slash commands.
+5. VS Code asks before it loads skills from that server. You can allow once or always.
+
+<!-- TODO(Josh): if you try this, add a screenshot of the slash command list and the consent prompt. -->
+
+Claude Code is another option, from v2.1.331. The skill name is `<server>:<skill>`. See the [Claude Code MCP docs](https://code.claude.com/docs/en/mcp#use-skills-from-mcp-servers).
 
 -Josh
