@@ -22,3 +22,7 @@ googleAnalytics = "G-QCDLSTK9K6"
 
 [outputs]
   home = ["HTML", "RSS", "JSON"]
+
+[privacy.x]
+  # Ask X not to use embedded-post views for personalization (adds data-dnt="true").
+  enableDNT = true
