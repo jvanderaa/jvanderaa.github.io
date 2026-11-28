@@ -1,8 +1,8 @@
 ---
 date: 2026-11-28
 draft: false
-slug: vibe-coders-and-agentic-engineers
-title: "Vibe Coders and Agentic Engineers"
+slug: agentic-engineers-and-vibe-coders
+title: "Agentic Engineers and Vibe Coders"
 summary: >
   Everyone is going to build with AI agents. The difference I keep noticing is
   what happens after the agent finishes: some people ship and move on, and some
