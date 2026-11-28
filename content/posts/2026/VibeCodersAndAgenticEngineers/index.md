@@ -9,7 +9,6 @@ summary: >
   people ask the agent what it built and why. Here is how I think about the two.
 categories:
   - ai
-  - leadership
 tags:
   - ai
   - agents
@@ -77,7 +76,7 @@ The same idea carries into leadership. An Agentic Leader uses AI just as much as
 
 ### The Networking Connection
 
-There are some things that just exist. Such as one part of my configuration that I saw on every Cisco config, I just extended it to every system. This was Nagle's algorithm. I just thought it was part of our standard configuration. Did I understand at the beginning of my career what Nagle's algorithm was? No, I just knew it was on every configuration that I came across. Eventually I did research what it was, and said, yes, that is a good thing to have in the config.
+There are some things that just exist, such as one part of my configuration that I saw on every Cisco config. I just extended it to every system. This was Nagle's algorithm. I just thought it was part of our standard configuration. Did I understand at the beginning of my career what Nagle's algorithm was? No, I just knew it was on every configuration that I came across. Eventually I did research what it was, and said, yes, that is a good thing to have in the config. That was the Vibe Coder habit in my own past. It worked, but I didn't really own it until I went and learned why it was there.
 
 > [!NOTE]- What is Nagle's algorithm?
 > Nagle's algorithm comes from John Nagle's [RFC 896](https://www.rfc-editor.org/rfc/rfc896) in 1984. It solves what he called the "small-packet problem." Without it, every keystroke in a Telnet session goes out as its own packet: 1 byte of data wrapped in 40 bytes of TCP/IP headers. With Nagle's algorithm on, TCP holds onto small chunks of data while it is still waiting for an acknowledgment of earlier data, then sends them together in one segment once the ACK arrives or a full segment's worth has built up.
@@ -119,7 +118,7 @@ The strongest pushback I've heard goes like this: nobody reads the compiler outp
 
 I partly agree. You don't need to understand every line the agent writes, the same way I don't need to understand every line of the Python interpreter. There are a couple of differences that matter to me, though. A compiler is deterministic and has been tested by millions of users over decades. The code your agent produced was generated once, for you, and nobody else has ever run it. An abstraction you chose, with a contract you understand, is also a different thing from output you never looked at.
 
-The bar I'm suggesting is understanding the system, at a minimium, well enough to own it when it breaks.
+The bar I'm suggesting is understanding the system, at a minimum, well enough to own it when it breaks.
 
 ## Moving From Vibe Coder to Agentic Engineer
 
@@ -135,7 +134,7 @@ None of these slow you down much, and they pay back the first time something bre
 
 ## Summary
 
-Everyone is going to build with AI agents. What separates people is what they do after the agent finishes. I believe strongly in the mantra of __be curious, be observant__. I am trying to instill this with my children and will be a part of what I believe makes one successful in having the AI Agentic partner(s). Vibe Coders ship and move on. Agentic Engineers ship too, but they ask what was built and understand the changes they're responsible for, and Agentic Leaders bring that same habit to the decisions they make. Experience can make an Agentic Engineer look fast and loose from the outside, and that's fine, because the understanding is still there underneath. If you're shipping agent-built work that other people depend on, take a few extra minutes to ask the agent what it did.
+Everyone is going to build with AI agents. What separates people is what they do after the agent finishes. I believe strongly in the mantra of __be curious, be observant__. I am trying to instill this with my children. It will be a part of what I believe makes one successful in having AI Agentic partner(s). Vibe Coders ship and move on. Agentic Engineers ship too, but they ask what was built and understand the changes they're responsible for. Experience can make an Agentic Engineer look fast and loose from the outside, and that's fine, because the understanding is still there underneath. If you're shipping agent-built work that other people depend on, take a few extra minutes to ask the agent what it did.
 
 Hope this helps.
 
