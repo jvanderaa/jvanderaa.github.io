@@ -46,6 +46,8 @@ One theme came up again and again at AutoCon: know what you want to own and main
 
 So the interesting question is not who uses agents. It's how people relate to what the agent produced.
 
+![Split scene: on the left an engineer studies an agent's explanation of a diagram; on the right someone sends work off with a ship button.](agentic-engineer-vibe-coder-split.jpg)
+
 ## The Vibe Coder
 
 The term vibe coding comes from Andrej Karpathy, who put a name to it on X back in February 2025:
@@ -90,7 +92,11 @@ This is how "go and build, but learn" works for me on the network. The agent get
 > [!NOTE] Level Up: Use a Source of Truth for Reads
 > What will level up your AI usage the most is a source of truth (SoT) that your network configurations are generated from. With [Nautobot](https://nautobot.com) as that SoT, the agent can quickly understand what the configuration should look like, and with read access to run show commands, it can compare that against the actual state of the network. I go deeper on this in [Fueling Network AI: The Critical Role of Source of Truth Data](/critical-role-of-sot).
 
-Write access is a different conversation. I don't give an agent direct write access to network devices. When something needs to change in production, the agent runs a Nautobot Job that I have exposed to it, and the Job makes the change. That puts the agent's speed behind guardrails Nautobot already has:
+Write access is a different conversation. I don't give an agent direct write access to network devices. When something needs to change in production, the agent runs a Nautobot Job that I have exposed to it, and the Job makes the change.
+
+![An agent reads from a source of truth panel, while its write path stops at a locked Job and approval gate before reaching the network.](agent-sot-job-approval-gate.jpg)
+
+That puts the agent's speed behind guardrails Nautobot already has:
 
 - **A defined change.** A Job only accepts the inputs it was built for, so the agent can't improvise a command nobody has reviewed.
 - **A dry run first.** Jobs can be written with a [dry-run option](https://docs.nautobot.com/projects/core/en/stable/development/jobs/job-structure/), so the agent can show what it would change before anything touches a device.
