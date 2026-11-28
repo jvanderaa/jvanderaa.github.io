@@ -104,6 +104,10 @@ That puts the agent's speed behind guardrails Nautobot already has:
 - **Approvals.** A Job can be marked as requiring approval, and Nautobot's [approval workflows](https://docs.nautobot.com/projects/core/en/stable/user-guide/platform-functionality/approval-workflow/) can route it through one or more approvers before it runs.
 - **A record.** Every run produces a Job result with its inputs and logs, so there is a trail when someone asks what changed.
 
+![Nautobot run form for the Cleanup Custom Fields job, showing Job Data fields and an unchecked Dryrun checkbox with the help text about executing all changes inside a rolled-back transaction.](nautobot-job-form.png "Cleanup Custom Fields run form from the public Nautobot demo at [demo.nautobot.com](https://demo.nautobot.com).")
+
+![Nautobot Job Result for Provision Custom Field, status Completed, showing the run summary and four log lines for initialization, provision_field, a write warning, and a successful post_run completion.](nautobot-job-result.png "A completed Job Result on the same public demo, with the run's summary and logs.")
+
 The Job itself is code I understand and own. The agent decides what needs to happen, and a piece of code I already trust does the work. That addresses what the "slow down" side of the room was worried about, without having to stop.
 
 ## The Line Gets Blurry With Experience
