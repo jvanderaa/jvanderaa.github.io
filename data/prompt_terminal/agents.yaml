@@ -1,0 +1,14 @@
+# Agents prompt-terminal shows a logo for.
+# Key: the shortcode's agent param, or the first word of model, lowercased ("Claude Opus 5.5" -> claude).
+# icon: file name (without .svg) in assets/prompt-terminal/agents/.
+# color: the mark's color on the dark bar.
+# Marks are from Simple Icons (https://simpleicons.org), version 16.39. The marks are trademarks of their owners;
+# check each brand's own rules before you publish. An agent with no entry shows its name as text only.
+claude:     { icon: claude,        color: "#D97757" }
+gemini:     { icon: googlegemini,  color: "#A48CD6" }
+copilot:    { icon: githubcopilot, color: "#dbe4f0" }
+cursor:     { icon: cursor,        color: "#dbe4f0" }
+perplexity: { icon: perplexity,    color: "#1FB8CD" }
+mistral:    { icon: mistralai,     color: "#FA520F" }
+meta:       { icon: metaai,        color: "#A87BFF" }
+ollama:     { icon: ollama,        color: "#dbe4f0" }

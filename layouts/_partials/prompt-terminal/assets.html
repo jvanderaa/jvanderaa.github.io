@@ -1,0 +1,8 @@
+{{- /* Adds the prompt-terminal stylesheet and copy script once per page. Context: the page. */ -}}
+{{- if not (.Store.Get "promptTerminalAssets") -}}
+  {{- .Store.Set "promptTerminalAssets" true -}}
+  {{- $css := resources.Get "prompt-terminal/prompt-terminal.css" | minify | fingerprint -}}
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+  {{- $js := resources.Get "prompt-terminal/prompt-terminal.js" | minify | fingerprint -}}
+  <script defer src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
+{{- end -}}
