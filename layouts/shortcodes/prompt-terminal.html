@@ -1,0 +1,39 @@
+{{- /* prompt-terminal: show a prompt to an AI as a small terminal, with the agent's logo and a Copy button.
+
+       {{< prompt-terminal model="Claude Opus 5.5" tested="2026-12-01" >}}
+       Your prompt here. Line breaks are kept.
+       {{< /prompt-terminal >}}
+
+       Params (all optional):
+         model   shown in the bar
+         agent   key in data/prompt_terminal/agents.yaml for the logo; defaults to the first word of model
+         tested  date the prompt was run (YYYY-MM-DD), shown under the prompt
+         label   word before the model; defaults to params.promptTerminal.label, then "prompt"
+*/ -}}
+{{- partial "prompt-terminal/assets.html" .Page -}}
+{{- $cfg := site.Params.promptTerminal | default dict -}}
+{{- $text := .Inner | strings.TrimSpace -}}
+{{- $model := .Get "model" -}}
+{{- $label := .Get "label" | default $cfg.label | default "prompt" -}}
+{{- $copy := $cfg.copyText | default "Copy" -}}
+{{- $copied := $cfg.copiedText | default "Copied" -}}
+{{- $key := .Get "agent" | default (index (split (printf "%s " $model) " ") 0) | lower -}}
+{{- $agents := index (hugo.Data.prompt_terminal | default dict) "agents" | default dict -}}
+{{- $agent := index $agents $key -}}
+{{- $logo := "" -}}
+{{- with $agent -}}
+  {{- with resources.Get (printf "prompt-terminal/agents/%s.svg" .icon) -}}{{- $logo = .Content -}}{{- end -}}
+{{- end -}}
+<figure class="pterm not-prose" data-prompt>
+  <div class="pterm__bar">
+    {{- with $logo }}
+    <span class="pterm__logo" style="color: {{ $agent.color | default "currentColor" | safeCSS }}">{{ . | safeHTML }}</span>
+    {{- end }}
+    <span class="pterm__title">{{ $label }}{{ with $model }} · <b>{{ . }}</b>{{ end }}</span>
+    <button type="button" class="pterm__copy" data-prompt-copy data-copied-text="{{ $copied }}" aria-label="Copy prompt"><span data-label>{{ $copy }}</span></button>
+  </div>
+  <div class="pterm__body"><span class="pterm__caret" aria-hidden="true">❯</span><p class="prompt-text" data-prompt-text>{{ $text }}</p></div>
+  {{- with .Get "tested" }}
+  <figcaption class="pterm__foot"># tested <time datetime="{{ . }}">{{ time.Format "Jan 2, 2006" . }}</time></figcaption>
+  {{- end }}
+</figure>

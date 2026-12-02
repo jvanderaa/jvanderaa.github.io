@@ -1,0 +1,36 @@
+/* prompt-terminal: a prompt to an AI shown as a small dark terminal.
+   Works with any theme. Change the look by setting the --pterm-* variables on .pterm (or :root) in your own CSS. */
+.pterm {
+  --pterm-bg: #0b1324;
+  --pterm-bar: #0f1a2e;
+  --pterm-edge: rgb(148 163 184 / 0.22);
+  --pterm-text: #dbe4f0;
+  --pterm-muted: #7f8ea6;
+  --pterm-accent: #7cc4f5;
+  --pterm-accent-2: #4f9ee8;
+  --pterm-ok: #4ade80;
+  --pterm-radius: 0.75rem;
+  --pterm-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --pterm-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  margin: 1.75rem 0; padding: 0; border-radius: var(--pterm-radius); overflow: hidden;
+  background: var(--pterm-bg); border: 1px solid var(--pterm-edge); color: var(--pterm-text);
+  box-shadow: 0 18px 40px -24px rgb(2 6 23 / 0.7);
+}
+:is(html.dark, html[data-theme="dark"], body.dark) .pterm { --pterm-bg: #081020; --pterm-bar: #0b1528; }
+
+.pterm__bar { display: flex; align-items: center; gap: 0.75rem; padding: 0.55rem 0.6rem 0.55rem 1.1rem; background: var(--pterm-bar); border-bottom: 1px solid var(--pterm-edge); }
+.pterm__logo { flex: none; display: grid; place-items: center; width: 1.1rem; height: 1.1rem; }
+.pterm__logo svg { width: 100%; height: 100%; display: block; }
+.pterm__title { flex: 1; min-width: 0; font: 500 0.72rem/1.2 var(--pterm-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--pterm-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pterm__title b { color: var(--pterm-accent); font-weight: 500; }
+.pterm__copy {
+  flex: none; margin: 0; font: 600 0.75rem/1 var(--pterm-sans); cursor: pointer; padding: 0.4rem 0.75rem; border-radius: 0.4rem; border: 0;
+  background: linear-gradient(135deg, var(--pterm-accent-2), var(--pterm-accent)); color: #06111f;
+}
+.pterm__copy[data-copied] { background: var(--pterm-ok); }
+.pterm__copy:focus-visible { outline: 2px solid var(--pterm-accent); outline-offset: 2px; }
+.pterm__body { display: grid; grid-template-columns: auto 1fr; gap: 0 0.7rem; padding: 1rem 1.1rem 1.15rem; font: 0.88rem/1.7 var(--pterm-mono); }
+.pterm__caret { color: var(--pterm-ok); font-weight: 700; user-select: none; }
+.pterm .prompt-text { min-width: 0; margin: 0; color: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pterm__foot { padding: 0 1.1rem 0.9rem 2.3rem; font: 0.78rem/1.5 var(--pterm-mono); color: var(--pterm-muted); }

@@ -28,7 +28,7 @@ The theme is loaded two ways: Hugo modules (`config/_default/module.toml` + `go.
 
 ## Customizations over the theme
 
-- `layouts/shortcodes/` — `subscribe`, `tabs`/`tab`, `timeline`.
+- `layouts/shortcodes/` — `subscribe`, `tabs`/`tab`, `timeline`, `prompt-terminal` (an AI prompt as a small terminal with the agent's logo and a Copy button; its CSS/JS live in `assets/prompt-terminal/`, the agent list in `data/prompt_terminal/agents.yaml`).
 - `layouts/_default/_markup/` — render hooks for code blocks and images.
 - `layouts/partials/comments.html` — giscus comments (GitHub Discussions).
 - Newsletter subscribe forms POST to a Cloudflare Workers endpoint configured in `[newsletter]` in `config/_default/params.toml`.
