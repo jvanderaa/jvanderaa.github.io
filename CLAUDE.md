@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Josh VanDeraa's personal blog (https://josh-v.com), built with Hugo and the Congo v2 theme, deployed to GitHub Pages via GitHub Actions on push to `main`. CI builds PRs with `.github/workflows/test-build.yml` (Hugo extended 0.170.0 + Dart Sass, `hugo --gc --minify`).
+Josh VanDeraa's personal blog (https://josh-v.com), built with Hugo and the Congo v2 theme, deployed to GitHub Pages via GitHub Actions on push to `main`. CI builds PRs with `.github/workflows/test-build.yml` (Hugo extended 0.170.1 + Dart Sass, `hugo --gc --minify`).
 
 ## Commands
 
@@ -13,6 +13,7 @@ hugo server                                        # local dev server at http://
 hugo --gc --minify                                 # production build (what CI runs)
 hugo new content content/posts/YYYY/YourTitle/index.md   # scaffold a new post
 go run ./cmd/check-more-tag content/posts          # verify posts have a <!-- more --> summary break
+go test ./tests/callouts/                          # build a fixture post and check the callout HTML (needs hugo)
 ```
 
 The theme is loaded two ways: Hugo modules (`config/_default/module.toml` + `go.mod`, the active mechanism — `theme` is commented out in config.toml) and git submodules in `themes/` (`git submodule update --init --recursive` after a fresh clone). Go is required for Hugo modules to resolve.

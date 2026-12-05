@@ -59,11 +59,40 @@ Without a title, the header shows only the label chip.
 | `layouts/_partials/callouts/icon.html` | The line icons. Each type maps to one (15 icons for 21 types), and the map sits at the top of the render hook. |
 | `layouts/_partials/callouts/assets.html` | Adds the stylesheet once per page. |
 | `assets/callouts/callouts.css` | All of the styling. |
+| `tests/callouts/callouts_test.go` | Builds a fixture post and checks the callout HTML (see Testing). |
 | `docs/images/callouts-*.png` | Before/after screenshots from the pull request that added this. |
 
 The hugo-admonitions module is still imported in `config/_default/module.toml`. It still supplies the translated label text (`Note`, `Warning`, ...), and keeping it is what makes the rollback below a single delete.
 
 Collapsible callouts are still `<details>`/`<summary>`. `assets/js/reading-agenda.js` relies on that: it counts only the summary of a closed callout toward a post's reading time. Because `+` callouts now start open, posts that use them show a slightly longer reading time than before.
+
+## Testing
+
+`tests/callouts/callouts_test.go` builds a temporary copy of the site with one fixture post containing every callout variant, then checks the generated HTML:
+
+- `-` callouts are `<details>` with no `open` attribute, `+` callouts are `<details open>`, and both have a `<summary>` header and a chevron.
+- Static callouts are `<div role="note">` with no chevron. Untitled ones show only the label chip, headless (`""`) ones have no header row, and an unknown type renders as a note.
+- Each of the 21 types gets its own `callout--{type}` class, its translated label and an icon.
+- The callout stylesheet is linked once per page, the module's stylesheet isn't linked, and plain blockquotes stay `<blockquote>`.
+
+```bash
+go test ./tests/callouts/        # needs hugo on PATH; skipped without it
+```
+
+It checks markup only, not how callouts look: a broken color or spacing rule won't fail it.
+
+CI doesn't run it yet. Changing a workflow file needs a token with GitHub's `workflow` scope, so this step has to be added by hand to `.github/workflows/test-build.yml`, after "Build with Hugo":
+
+```yaml
+      - name: Test callout rendering
+        run: go test ./tests/callouts/
+```
+
+Two deliberate breakages were run to check that it fails when it should:
+- Making every collapsible start open failed both `-` cases, showing the bad tag.
+- Deleting the render hook (the rollback) failed every callout case.
+
+After a rollback, delete or update this test, because it checks the new markup and will fail.
 
 ## How it was decided
 
@@ -93,8 +122,11 @@ If the new callouts break something, there are two ways back to the old look.
 
 ```bash
 git rm layouts/_default/_markup/render-blockquote-alert.html
-hugo --gc --minify   # check the build, then commit and push
+git rm -r tests/callouts          # the test checks the new markup, so it fails after a rollback
+hugo --gc --minify                # check the build, then commit and push
 ```
+
+If the "Test callout rendering" step was added to `.github/workflows/test-build.yml`, remove it too.
 
 The other callout files do nothing once the hook is gone. Delete them too if the rollback is permanent:
 
