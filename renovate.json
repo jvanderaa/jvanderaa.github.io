@@ -12,10 +12,7 @@
     "**/tests/**",
     "**/__tests__/**",
     "**/__fixtures__/**",
-    "**/fixtures/**",
-    "archive/**",
-    "_archive/**",
-    "temp/**"
+    "**/fixtures/**"
   ],
   "customManagers": [
     {
