@@ -38,3 +38,6 @@ jobs:
           HUGO_ENVIRONMENT: production
           HUGO_ENV: production
         run: hugo --gc --minify
+
+      - name: Test callout rendering
+        run: go test ./tests/callouts/
