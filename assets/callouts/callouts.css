@@ -1,0 +1,73 @@
+/* Callouts: GitHub-style alerts (> [!NOTE]) in the site's style. Markup comes from
+   layouts/_default/_markup/render-blockquote-alert.html. Shares the prompt-terminal's 0.75rem corners, hairline
+   edge and small uppercase monospace label, but sits lightly on the page in both light and dark mode.
+
+   Each type belongs to a color family. --c is the label and icon color (dark enough for text contrast in light
+   mode); --rgb tints the edge and background. */
+.callout {
+  --c: #1d4ed8; --rgb: 37 99 235;
+  --callout-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --callout-title: rgb(var(--color-neutral-900, 15, 23, 42));
+  --callout-muted: rgb(var(--color-neutral-500, 100, 116, 139));
+
+  margin: 1.5rem 0; border-radius: 0.75rem;
+  border: 1px solid rgb(var(--rgb) / 0.28); background: rgb(var(--rgb) / 0.045);
+}
+:is(html.dark) .callout {
+  --c: #93c5fd; --rgb: 96 165 250;
+  --callout-title: rgb(var(--color-neutral-100, 241, 245, 249));
+  --callout-muted: rgb(var(--color-neutral-400, 148, 163, 184));
+  border-color: rgb(var(--rgb) / 0.32); background: rgb(var(--rgb) / 0.08);
+}
+
+/* Color families: blue is the default (note, info, abstract, memo, notify). */
+.callout--tip, .callout--question { --c: #155e75; --rgb: 8 145 178; }
+.callout--success, .callout--conclusion, .callout--experiment { --c: #166534; --rgb: 22 163 74; }
+.callout--warning, .callout--idea { --c: #92400e; --rgb: 217 119 6; }
+.callout--caution, .callout--danger, .callout--error { --c: #b91c1c; --rgb: 220 38 38; }
+.callout--example, .callout--important, .callout--task, .callout--code, .callout--quote, .callout--goal { --c: #6d28d9; --rgb: 124 58 237; }
+:is(html.dark) :is(.callout--tip, .callout--question) { --c: #67e8f9; --rgb: 34 211 238; }
+:is(html.dark) :is(.callout--success, .callout--conclusion, .callout--experiment) { --c: #86efac; --rgb: 74 222 128; }
+:is(html.dark) :is(.callout--warning, .callout--idea) { --c: #fcd34d; --rgb: 251 191 36; }
+:is(html.dark) :is(.callout--caution, .callout--danger, .callout--error) { --c: #fca5a5; --rgb: 248 113 113; }
+:is(html.dark) :is(.callout--example, .callout--important, .callout--task, .callout--code, .callout--quote, .callout--goal) { --c: #c4b5fd; --rgb: 167 139 250; }
+
+/* Header row: label chip, optional title, chevron when collapsible. */
+.callout__head { display: flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0.9rem; }
+.callout__label {
+  flex: none; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.22rem 0.45rem; border-radius: 0.4rem;
+  font: 600 0.66rem/1 var(--callout-mono); letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--c); background: rgb(var(--rgb) / 0.1);
+}
+.callout__icon { width: 0.95rem; height: 0.95rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.callout__title { flex: 1; min-width: 0; font-weight: 600; font-size: 0.98rem; line-height: 1.35; color: var(--callout-title); }
+.callout__chevron {
+  flex: none; width: 0.9rem; height: 0.9rem; margin-left: auto; transition: transform 0.2s ease;
+  fill: none; stroke: var(--callout-muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* Collapsible callouts: the whole header is the toggle. */
+details.callout > summary { list-style: none; cursor: pointer; border-radius: 0.75rem; }
+details.callout > summary::-webkit-details-marker { display: none; }
+details.callout > summary:hover .callout__chevron { stroke: var(--c); }
+details.callout > summary:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+details.callout[open] > summary { border-radius: 0.75rem 0.75rem 0 0; }
+details.callout[open] > summary .callout__chevron { transform: rotate(90deg); }
+
+/* Body: inherits the article's prose styles (links, inline code, lists); only spacing changes here. */
+.callout__body { padding: 0.75rem 1rem 0.9rem; border-top: 1px solid rgb(var(--rgb) / 0.18); font-size: 0.95em; }
+.callout--headless .callout__body { border-top: 0; }
+.callout--untitled .callout__head:not(:only-child) { padding-bottom: 0; }
+.callout--untitled .callout__body { border-top: 0; padding-top: 0.45rem; }
+.callout__body > :first-child { margin-top: 0; }
+.callout__body > :last-child { margin-bottom: 0; }
+.callout__body p { margin: 0 0 0.75em; }
+.callout__body figure { margin: 0.75em 0 0; }
+.callout__body li > p:last-child { margin-bottom: 0; }
+.callout .callout .callout__body { font-size: 1em; }
+/* Fenced code arrives as .code-block-wrapper > .highlight > pre (see render-codeblock.html and custom.css). */
+.callout__body .code-block-wrapper { margin-bottom: 0.75em; border: 1px solid rgb(var(--rgb) / 0.16); border-radius: 0.375rem; overflow: hidden; }
+.callout__body > .code-block-wrapper:last-child { margin-bottom: 0; }
+.callout__body .code-block-wrapper pre { margin: 0; border-radius: 0; }
+
+@media (prefers-reduced-motion: reduce) { .callout__chevron { transition: none; } }

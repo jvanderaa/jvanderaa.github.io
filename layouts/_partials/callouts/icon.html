@@ -1,0 +1,20 @@
+{{- /* A callout icon: simple line marks drawn for this site, 24x24, colored by currentColor. Context: the icon name. */ -}}
+{{- $paths := dict
+  "info"     `<circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/>`
+  "alert"    `<path d="M12 3.5 21.5 20h-19z"/><path d="M12 10v4M12 17v.01"/>`
+  "x"        `<circle cx="12" cy="12" r="9.5"/><path d="m9 9 6 6M15 9l-6 6"/>`
+  "check"    `<circle cx="12" cy="12" r="9.5"/><path d="m8 12.5 3 3 5-6"/>`
+  "bang"     `<circle cx="12" cy="12" r="9.5"/><path d="M12 7v6M12 16.5v.01"/>`
+  "question" `<circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17v.01"/>`
+  "bulb"     `<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>`
+  "terminal" `<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="m7 10 3 2-3 2M12.5 15h4.5"/>`
+  "code"     `<path d="m8 7-5 5 5 5M16 7l5 5-5 5"/>`
+  "flask"    `<path d="M9 3h6M10 3v6l-5.5 10a1.3 1.3 0 0 0 1.2 2h12.6a1.3 1.3 0 0 0 1.2-2L14 9V3"/>`
+  "list"     `<path d="M4 6h2M4 12h2M4 18h2M10 6h10M10 12h10M10 18h10"/>`
+  "quote"    `<path d="M4 17c2-1 3-3 3-6V7h4v5H7M13 17c2-1 3-3 3-6V7h4v5h-4"/>`
+  "bell"     `<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5h4"/>`
+  "target"   `<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.5"/>`
+  "file"     `<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>`
+-}}
+<svg class="callout__icon" viewBox="0 0 24 24" aria-hidden="true">{{ index $paths . | default (index $paths "info") | safeHTML }}</svg>
+{{- /**/ -}}

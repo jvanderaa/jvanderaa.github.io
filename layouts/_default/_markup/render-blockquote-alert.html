@@ -1,0 +1,63 @@
+{{- /* Callouts: renders GitHub-style alerts (> [!NOTE] Title) in the site's own style.
+
+       Overrides the render hook from the hugo-admonitions module, which stays imported but is no longer used.
+       To go back to the module's look, delete this file (see assets/callouts/README.md).
+
+       > [!NOTE] Optional title      static callout
+       > [!NOTE]- Optional title     collapsible, starts closed
+       > [!NOTE]+ Optional title     collapsible, starts open
+       > [!NOTE] ""                  no header row at all
+
+       Collapsible callouts stay <details>/<summary>: assets/js/reading-agenda.js counts only the summary of a
+       closed one toward reading time. Unknown types fall back to note. Styles: assets/callouts/callouts.css.
+*/ -}}
+{{- if eq .Type "alert" -}}
+  {{- partial "callouts/assets.html" .Page -}}
+
+  {{- /* type -> icon. Icons live in layouts/_partials/callouts/icon.html. */ -}}
+  {{- $icons := dict
+    "abstract" "file"     "caution" "alert"   "code" "code"       "conclusion" "check"
+    "danger" "alert"      "error" "x"         "example" "terminal" "experiment" "flask"
+    "goal" "target"       "idea" "bulb"       "important" "bang"   "info" "info"
+    "memo" "file"         "note" "info"       "notify" "bell"      "question" "question"
+    "quote" "quote"       "success" "check"   "task" "list"        "tip" "bulb"
+    "warning" "alert"
+  -}}
+  {{- $type := .AlertType | lower -}}
+  {{- if not (index $icons $type) }}{{ $type = "note" }}{{ end -}}
+  {{- $label := T (printf "admonitions.%s" $type) | default (title $type) -}}
+
+  {{- /* A title of only quotes ("" or '') means no header row. */ -}}
+  {{- $title := .AlertTitle | default "" -}}
+  {{- $bare := $title | plainify | replaceRE `["'“”‘’]|&quot;|&#34;|&#39;|&ldquo;|&rdquo;|&lsquo;|&rsquo;` "" | strings.TrimSpace -}}
+  {{- $headless := and (ne $title "") (eq $bare "") -}}
+  {{- $foldable := and .AlertSign (not $headless) -}}
+
+  {{- $header := "" -}}
+  {{- if not $headless -}}
+    {{- $header = printf `<span class="callout__label">%s<span>%s</span></span>` (partial "callouts/icon.html" (index $icons $type)) ($label | htmlEscape) -}}
+    {{- with $title }}{{ $header = printf `%s<span class="callout__title">%s</span>` $header . }}{{ end -}}
+  {{- end -}}
+
+  {{- if $foldable -}}
+<details class="callout callout--{{ $type }}"{{ if eq .AlertSign "+" }} open{{ end }}>
+  <summary class="callout__head">{{ $header | safeHTML }}<svg class="callout__chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></summary>
+  {{- with .Text }}
+  <div class="callout__body">{{ . }}</div>
+  {{- end }}
+</details>
+  {{- else -}}
+<div role="note" class="callout callout--{{ $type }}{{ if $headless }} callout--headless{{ else if not $title }} callout--untitled{{ end }}">
+  {{- if not $headless }}
+  <div class="callout__head">{{ $header | safeHTML }}</div>
+  {{- end }}
+  {{- with .Text }}
+  <div class="callout__body">{{ . }}</div>
+  {{- end }}
+</div>
+  {{- end -}}
+{{- else -}}
+<blockquote>
+  {{ .Text }}
+</blockquote>
+{{- end -}}
