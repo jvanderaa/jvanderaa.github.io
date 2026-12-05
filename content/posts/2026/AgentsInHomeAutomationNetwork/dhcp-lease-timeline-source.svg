@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="820" viewBox="0 0 1200 820" font-family="Helvetica Neue, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0A1B2A"/>
+      <stop offset="1" stop-color="#0C2033"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.62" cy="0.85" r="0.7">
+      <stop offset="0" stop-color="#12405E" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#12405E" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="42" height="42" patternUnits="userSpaceOnUse">
+      <circle cx="1.4" cy="1.4" r="1.4" fill="#173650" opacity="0.6"/>
+    </pattern>
+    <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5EEAD4"/>
+    </marker>
+    <marker id="arrMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9FC1D8"/>
+    </marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#FBBF24"/>
+    </marker>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#38BDF8"/>
+    </marker>
+  </defs>
+
+  <!-- background -->
+  <rect width="1200" height="820" fill="url(#bg)"/>
+  <rect width="1200" height="820" fill="url(#glow)"/>
+  <rect width="1200" height="820" fill="url(#dots)"/>
+
+  <!-- header -->
+  <text x="50" y="62" fill="#5EEAD4" font-family="Menlo, monospace" font-size="20" letter-spacing="4">DHCP LEASE · 24-HOUR EXAMPLE</text>
+  <text x="48" y="110" fill="#EAF4FF" font-weight="800" font-size="36" letter-spacing="-0.5">How a lease renews, and where the IP can change</text>
+
+  <!-- normal-case loop: T1 renewal returns to a fresh lease -->
+  <path d="M570,266 C570,150 60,150 60,262" fill="none" stroke="#5EEAD4" stroke-width="3" marker-end="url(#arrTeal)"/>
+  <text x="315" y="224" text-anchor="middle" fill="#5EEAD4" font-family="Menlo, monospace" font-size="18" letter-spacing="2">NORMAL CASE</text>
+  <text x="315" y="252" text-anchor="middle" fill="#DCEBF7" font-size="21">DHCPACK · same IP · timer restarts</text>
+
+  <!-- lease bar -->
+  <rect x="60" y="274" width="510" height="12" fill="#38BDF8"/>
+  <rect x="570" y="274" width="382" height="12" fill="#2A7DB0"/>
+  <rect x="952" y="274" width="128" height="12" fill="#1E4F72"/>
+
+  <!-- expiry path: down the right margin to DISCOVER -->
+  <path d="M1090,280 H1130 V532" fill="none" stroke="#9FC1D8" stroke-width="3" marker-end="url(#arrMuted)"/>
+
+  <!-- markers -->
+  <g stroke-width="3" fill="#0C2033">
+    <circle cx="60" cy="280" r="10" stroke="#38BDF8"/>
+    <circle cx="570" cy="280" r="10" stroke="#38BDF8"/>
+    <circle cx="952" cy="280" r="10" stroke="#5EEAD4"/>
+    <circle cx="1080" cy="280" r="10" stroke="#9FC1D8"/>
+  </g>
+
+  <!-- marker labels -->
+  <g font-family="Menlo, monospace">
+    <text x="50" y="320" fill="#38BDF8" font-size="19" font-weight="700">GRANTED</text>
+    <text x="50" y="344" fill="#6E93AC" font-size="18">0h</text>
+    <text x="570" y="320" text-anchor="middle" fill="#38BDF8" font-size="19" font-weight="700">T1 · 50%</text>
+    <text x="570" y="344" text-anchor="middle" fill="#6E93AC" font-size="18">12h</text>
+    <text x="952" y="320" text-anchor="middle" fill="#5EEAD4" font-size="19" font-weight="700">T2 · 87.5%</text>
+    <text x="952" y="344" text-anchor="middle" fill="#6E93AC" font-size="18">21h</text>
+    <text x="1080" y="240" text-anchor="middle" fill="#9FC1D8" font-size="19" font-weight="700">EXPIRY</text>
+    <text x="1080" y="262" text-anchor="middle" fill="#6E93AC" font-size="18">24h</text>
+  </g>
+
+  <!-- step cards -->
+  <g stroke="#2B5878" stroke-width="1.5" fill="#0E2A3E">
+    <rect x="40" y="370" width="330" height="125" rx="10"/>
+    <rect x="410" y="370" width="340" height="125" rx="10"/>
+    <rect x="780" y="370" width="320" height="125" rx="10"/>
+  </g>
+  <g font-size="20" fill="#BFD6E6">
+    <text x="64" y="406" fill="#38BDF8" font-family="Menlo, monospace" font-size="19" font-weight="700">DHCPACK</text>
+    <text x="64" y="440">Server grants the lease;</text>
+    <text x="64" y="468">the switch holds its IP.</text>
+
+    <text x="434" y="406" fill="#38BDF8" font-family="Menlo, monospace" font-size="19" font-weight="700">DHCPREQUEST · unicast</text>
+    <text x="434" y="440">Asks its own server to</text>
+    <text x="434" y="468">keep the same address.</text>
+
+    <text x="804" y="406" fill="#5EEAD4" font-family="Menlo, monospace" font-size="19" font-weight="700">DHCPREQUEST · broadcast</text>
+    <text x="804" y="440">No reply at T1? Asks</text>
+    <text x="804" y="468">any DHCP server instead.</text>
+  </g>
+
+  <!-- why we start over -->
+  <text x="1112" y="522" text-anchor="end" fill="#9FC1D8" font-size="20" font-style="italic">Lease ran out, or the switch dropped off Wi-Fi or rebooted</text>
+
+  <!-- DISCOVER pill -->
+  <rect x="930" y="540" width="230" height="48" rx="24" fill="#0E2A3E" stroke="#9FC1D8" stroke-width="2"/>
+  <text x="1045" y="571" text-anchor="middle" fill="#EAF4FF" font-family="Menlo, monospace" font-size="21" font-weight="700">DHCPDISCOVER</text>
+
+  <!-- fork bus -->
+  <path d="M930,564 H245" fill="none" stroke="#9FC1D8" stroke-width="3"/>
+  <path d="M685,564 V592" fill="none" stroke="#FBBF24" stroke-width="3" marker-end="url(#arrAmber)"/>
+  <path d="M245,564 V592" fill="none" stroke="#38BDF8" stroke-width="3" marker-end="url(#arrCyan)"/>
+
+  <!-- outcome: no reservation (focal) -->
+  <rect x="480" y="600" width="410" height="160" rx="12" fill="#231F14" stroke="#FBBF24" stroke-width="2.5"/>
+  <text x="506" y="636" fill="#FBBF24" font-family="Menlo, monospace" font-size="19" font-weight="700" letter-spacing="2">NO RESERVATION</text>
+  <text x="506" y="682" fill="#FBBF24" font-size="34" font-weight="800">IP .41 → .87</text>
+  <text x="506" y="716" fill="#DCEBF7" font-size="20">May get a different IP from the pool.</text>
+  <text x="506" y="742" fill="#DCEBF7" font-size="20">Home Assistant still has .41.</text>
+
+  <!-- outcome: reservation -->
+  <rect x="40" y="600" width="410" height="160" rx="12" fill="#0E2A3E" stroke="#38BDF8" stroke-width="2"/>
+  <text x="66" y="636" fill="#5EEAD4" font-family="Menlo, monospace" font-size="19" font-weight="700" letter-spacing="2">DHCP RESERVATION</text>
+  <text x="66" y="682" fill="#EAF4FF" font-size="34" font-weight="800">IP .41 → .41</text>
+  <text x="66" y="716" fill="#BFD6E6" font-size="20">MAC is bound to one address,</text>
+  <text x="66" y="742" fill="#BFD6E6" font-size="20">so it gets the same IP every time.</text>
+
+  <!-- footnote -->
+  <text x="50" y="800" fill="#6E93AC" font-family="Menlo, monospace" font-size="16">RFC 2131 timers: T1 = 50%, T2 = 87.5% of the lease. Lease length and addresses are examples.</text>
+</svg>
