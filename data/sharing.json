@@ -1,0 +1,7 @@
+{
+  "bluesky": {
+    "icon": "bluesky",
+    "title": "sharing.bluesky",
+    "url": "https://bsky.app/intent/compose?text=%s %s"
+  }
+}

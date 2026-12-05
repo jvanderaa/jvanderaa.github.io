@@ -1,0 +1,3 @@
+# Site additions to Congo's English strings (the theme's en.yaml has no Bluesky label).
+sharing:
+  bluesky: "Share on Bluesky"
