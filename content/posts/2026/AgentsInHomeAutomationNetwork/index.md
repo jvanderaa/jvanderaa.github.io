@@ -44,6 +44,8 @@ The best part about getting access for the agents to my environments in a proper
 > [!ABSTRACT] TL;DR
 > GrokBot took a simple prompt, diagnosed what was going on (an IP address change on the lights), and applied the fix by creating DHCP reservations for all 20 Kasa light switches. That itself calls for automation, as I have too many of these devices to click through by hand.
 
+{{< video src="agents-home-network-explainer.mp4" poster="explainer-poster.jpg" caption="A short walkthrough of the systems in this post: GrokBot, scoped access with Tailscale and RBAC, Home Assistant, UniFi, and the 20 Kasa switches." >}}
+
 ## The Issue
 
 When a light switch lags behind a tap or an automation, everyone in the house notices right away. My Kasa switches were still functioning, just not responding quickly. Because they run over Wi-Fi and [integrate into Home Assistant](https://www.home-assistant.io/integrations/tplink/), the slowdown could have been wireless interference, something inside Home Assistant, or a network issue underneath. Never would I have thought it to have been the Kasa device getting new IP addresses. But it was.

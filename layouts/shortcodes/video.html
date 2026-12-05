@@ -1,0 +1,36 @@
+{{- /*
+  Embed a page-bundle video with a poster image and optional caption.
+  Looks up files with .Page.Resources so paths resolve in the bundle.
+
+  Usage:
+    {{< video src="clip.mp4" poster="poster.jpg" caption="Optional caption." >}}
+*/ -}}
+{{- $srcName := .Get "src" -}}
+{{- $posterName := .Get "poster" -}}
+{{- $caption := .Get "caption" -}}
+{{- $video := .Page.Resources.GetMatch $srcName -}}
+{{- $poster := "" -}}
+{{- if $posterName -}}
+  {{- $poster = .Page.Resources.GetMatch $posterName -}}
+{{- end -}}
+{{- if not $video -}}
+  {{- errorf "video shortcode: %q not found in page bundle %s" $srcName .Page.File.Path -}}
+{{- end -}}
+<figure class="my-6">
+  <video
+    controls
+    muted
+    playsinline
+    preload="none"
+    {{- with $poster }} poster="{{ .RelPermalink }}"{{ end }}
+    src="{{ $video.RelPermalink }}"
+    width="1080"
+    height="1080"
+    style="width:100%;max-width:40rem;height:auto;display:block;margin-inline:auto;border-radius:0.375rem;"
+  >
+    <source src="{{ $video.RelPermalink }}" type="video/mp4">
+  </video>
+  {{- with $caption }}
+  <figcaption class="text-center">{{ . | markdownify }}</figcaption>
+  {{- end }}
+</figure>
