@@ -399,6 +399,38 @@ html.dark .home-hero__btn--primary:hover { background: rgb(var(--color-primary-7
 
 .home-hero__btn:focus-visible { outline: 2px solid rgb(var(--color-primary-500)); outline-offset: 2px; }
 
+/* Homepage "Start here" row (layouts/_partials/home/profile.html, data/start_here.yml). */
+.start-here__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
+  gap: 0.9rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.start-here__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  height: 100%;
+  padding: 0.95rem 1rem;
+  border: 1px solid rgb(var(--color-neutral-200));
+  border-radius: 0.5rem;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.start-here__card:hover { border-color: rgb(var(--color-primary-400)); background: rgb(var(--color-primary-50)); }
+.start-here__card:focus-visible { outline: 2px solid rgb(var(--color-primary-500)); outline-offset: 2px; }
+.start-here__title { font-size: 1.05rem; font-weight: 700; color: rgb(var(--color-neutral-900)); }
+.start-here__text { font-size: 0.9rem; line-height: 1.45; color: rgb(var(--color-neutral-600)); }
+.start-here__meta { margin-top: auto; padding-top: 0.35rem; font-size: 0.85rem; font-weight: 600; color: rgb(var(--color-primary-700)); }
+html.dark .start-here__card { border-color: rgb(var(--color-neutral-700)); }
+html.dark .start-here__card:hover { border-color: rgb(var(--color-primary-500)); background: rgb(var(--color-neutral-800)); }
+html.dark .start-here__title { color: rgb(var(--color-neutral-100)); }
+html.dark .start-here__text { color: rgb(var(--color-neutral-400)); }
+html.dark .start-here__meta { color: rgb(var(--color-primary-300)); }
+@media (prefers-reduced-motion: reduce) { .start-here__card { transition: none; } }
+
 /* Custom Syntax Highlighting: GitHub (Light) / Nord (Dark) */
 
 /* -------------------------------------------------------------------------- */

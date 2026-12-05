@@ -1,0 +1,38 @@
+{{- /*
+  Site override of Congo's home/profile.html (theme v2.14.0). The only change is
+  the "Start here" row between the intro and the recent posts, driven by
+  data/start_here.yml. Styles: .start-here in assets/css/custom.css.
+*/ -}}
+<article
+  class="{{ if not .Site.Params.homepage.showRecent }}
+    h-full
+  {{ end }} flex flex-col items-center justify-center text-center"
+>
+  {{ partial "profile.html" }}
+  <section class="prose dark:prose-invert">{{ .Content | emojify }}</section>
+</article>
+{{ with hugo.Data.start_here }}
+  <section class="start-here" aria-labelledby="start-here-title">
+    <h2 id="start-here-title" class="mt-8 text-2xl font-extrabold">Start here</h2>
+    <ul class="start-here__grid">
+      {{ range . }}
+        {{ $meta := .label }}
+        {{ with .tag }}
+          {{ with index site.Taxonomies.tags . }}
+            {{ $meta = printf "%d posts" .Count }}
+          {{ end }}
+        {{ end }}
+        <li>
+          <a class="start-here__card" href="{{ .url | relURL }}">
+            <span class="start-here__title">{{ .title }}</span>
+            <span class="start-here__text">{{ .text }}</span>
+            {{ with $meta }}<span class="start-here__meta">{{ . }} <span aria-hidden="true">&rarr;</span></span>{{ end }}
+          </a>
+        </li>
+      {{ end }}
+    </ul>
+  </section>
+{{ end }}
+<section>
+  {{ partial "recent-articles.html" . }}
+</section>

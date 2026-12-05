@@ -1,0 +1,24 @@
+# Homepage "Start here" row. Rendered by layouts/_partials/home/profile.html.
+#
+# Each item has:
+#   title: card heading
+#   text:  one short sentence on what the reader finds there
+#   url:   site-relative destination
+#   tag:   optional tag slug; the card then shows that tag's live post count
+#   label: optional text shown instead of a post count (for non-tag pages)
+- title: AI and agents
+  text: Agents in real workflows, local models, and where they help a network engineer.
+  url: /tags/ai/
+  tag: ai
+- title: Nautobot
+  text: Jobs, apps, Design Builder, and using Nautobot as the source of truth.
+  url: /tags/nautobot/
+  tag: nautobot
+- title: Ansible
+  text: Hands-on module walkthroughs for Cisco, Arista, Juniper, and NetBox.
+  url: /tags/ansible/
+  tag: ansible
+- title: Books
+  text: Open Source Network Management and the two Packt books I co-authored.
+  url: /book/
+  label: 3 books
