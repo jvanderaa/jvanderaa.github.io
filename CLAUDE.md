@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Josh VanDeraa's personal blog (https://josh-v.com), built with Hugo and the Congo v2 theme, deployed to GitHub Pages via GitHub Actions on push to `main`. CI builds PRs with `.github/workflows/test-build.yml` (Hugo extended 0.170.1 + Dart Sass, `hugo --gc --minify`, then `go test ./tests/callouts/`).
+Josh VanDeraa's personal blog (https://josh-v.com), built with Hugo and the Congo v2 theme, deployed on push to `main`. Two builds run: Cloudflare Pages, which serves josh-v.com (the response headers are Cloudflare's and `static/_redirects` is honoured, which GitHub Pages ignores), and the GitHub Pages workflow in `.github/workflows/deploy.yml`, which publishes the same site at jvanderaa.github.io (that host redirects to josh-v.com). CI builds PRs with `.github/workflows/test-build.yml` (Hugo extended 0.170.1 + Dart Sass, `hugo --gc --minify`, then `go test ./tests/callouts/`).
 
 ## Commands
 
@@ -34,7 +34,3 @@ The theme is loaded two ways: Hugo modules (`config/_default/module.toml` + `go.
 - `layouts/partials/comments.html` — giscus comments (GitHub Discussions).
 - Newsletter subscribe forms POST to a Cloudflare Workers endpoint configured in `[newsletter]` in `config/_default/params.toml`.
 - Callouts (`> [!NOTE]`, `> [!WARNING]-`, `> [!EXAMPLE]+`) are drawn by the site's own render hook and `assets/callouts/callouts.css`, not by the `hugo-admonitions` module's styling. The module stays imported only for its translated labels and as the rollback path. See `assets/callouts/README.md`.
-
-## Legacy directories — do not edit
-
-`_archive/` (old MkDocs site), `archive/` (earlier Hugo migration attempt), and `temp/` are leftovers from the MkDocs→Hugo migration, as are the MkDocs dependencies in `pyproject.toml` and the scripts in `scripts/`. The live site is built only from `content/`, `layouts/`, `assets/`, `static/`, and `config/`.
