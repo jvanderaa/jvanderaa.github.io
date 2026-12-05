@@ -38,6 +38,9 @@ The best part about getting access for the agents to my environments in a proper
 
 <!-- more -->
 
+> [!QUESTION]- What is Nautobot?
+> [Nautobot](https://docs.nautobot.com) is an open-source Network Source of Truth (SoT) and network automation platform. It tracks the intended state of a network (devices, IP addresses, interfaces, and connections) and exposes APIs, Role-Based Access Control (RBAC), and Jobs so automation tools and AI agents have a reliable place to read network data and run controlled workflows.
+
 > [!ABSTRACT] TL;DR
 > GrokBot took a simple prompt, diagnosed what was going on (an IP address change on the lights), and applied the fix by creating DHCP reservations for all 20 Kasa light switches. That itself calls for automation, as I have too many of these devices to click through by hand.
 
