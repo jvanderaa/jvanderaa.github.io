@@ -1,5 +1,5 @@
 ---
-date: 2026-12-01
+date: 2026-12-04
 draft: false
 slug: agents-in-home-automation-network
 title: "Agents Helping in My Home Automation Network"
