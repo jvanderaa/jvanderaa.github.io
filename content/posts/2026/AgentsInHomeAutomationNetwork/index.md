@@ -20,6 +20,7 @@ tags:
   - homeassistant
   - unifi
   - homenet
+  - machine-speed
 author: jvanderaa
 coverAlt: >
   Dark-mode technical illustration of an AI agent bridging wireless smart light
@@ -31,15 +32,21 @@ params:
   showComments: true
 ---
 
-My home automation environment had been having challenges at home for some time - where some of my lights were not responding in a reasonable amount of time. Specifically, my Kasa smart switches on the wireless network would take time to respond. I just hadn't made it a priority enough for me to work on and dive into. Nor did I have the proper logging set up for me to visualize and see the events myself. So one day I brought it up with GrokBot, which I have connected to both my UniFi environment and Home Assistant. I originally chalked this up to the internet and service being slow. _I was wrong._
+My home automation environment had been having challenges at home for some time - where some of my lights were not responding in a reasonable amount of time. Specifically, my [Kasa](https://www.kasasmart.com/) smart switches on the wireless network would take time to respond. I just hadn't made it a priority enough for me to work on and dive into. Nor did I have the proper logging set up for me to visualize and see the events myself. So one day I brought it up with GrokBot, which I have connected to both my [UniFi](https://ui.com/) environment and [Home Assistant](https://www.home-assistant.io/). I originally chalked this up to the internet and service being slow. _I was wrong._
+
+The best part about getting access for the agents to my environments in a proper, secured fashion - I now have the ability to have the agents operate at machine speed. I have [Nautobot](https://nautobot.com) in my home environment. [Tailscale](https://tailscale.com) helps to allow only what is required for the agent to have access to (I didn't just add the agents to Tailscale and say here you go - this is more for an upcoming blog post). And the proper Role-Based Access Control (RBAC) controls for the agents to only have access to what they should. It's an interesting time to be a curious individual.
 
 <!-- more -->
 
-GrokBot took a simple prompt, diagnosed what was going on and solved the issue - an IP address change for the lights. From there GrokBot suggested a change for me and applied the change - creating DHCP reservations for each of the light switches. That itself requires some sort of automation to apply, as I do have many of these devices.
+> [!QUESTION]- Never Heard of Nautobot Before?
+> Well, you will want to take a look at it for yourself at [demo.nautobot.com](https://demo.nautobot.com). It is the best choice for operating at machine speed and having your agents know what your network looks like.
+
+> [!ABSTRACT] TL;DR
+> GrokBot took a simple prompt, diagnosed what was going on (an IP address change on the lights), and applied the fix by creating DHCP reservations for all 20 Kasa light switches. That itself calls for automation, as I have too many of these devices to click through by hand.
 
 ## The Issue
 
-When a light switch lags behind a tap or an automation, everyone in the house notices right away. My Kasa switches were still functioning, just not responding quickly. Because they run over Wi-Fi and integrate into Home Assistant, the slowdown could have been wireless interference, something inside Home Assistant, or a network issue underneath. Never would I have thought it to have been the Kasa device getting new IP addresses. But it was.
+When a light switch lags behind a tap or an automation, everyone in the house notices right away. My Kasa switches were still functioning, just not responding quickly. Because they run over Wi-Fi and [integrate into Home Assistant](https://www.home-assistant.io/integrations/tplink/), the slowdown could have been wireless interference, something inside Home Assistant, or a network issue underneath. Never would I have thought it to have been the Kasa device getting new IP addresses. But it was.
 
 ## The GrokBot Prompt
 
@@ -47,7 +54,7 @@ When a light switch lags behind a tap or an automation, everyone in the house no
 There are a lot of lights not showing up in HA via Kasa. Such as the Master Light. Can you dig into it
 {{< /prompt-terminal >}}
 
-What I am really liking about AI agents these days is how productive that they are without having a huge prompt. This short of a prompt and just some later follow up and the agent was off and being helpful. I'm seeing this out of several of the agent systems including Claude's Duet and Dots from ChatGPT.
+What I am really liking about AI agents these days is how productive that they are without having a huge prompt. This short of a prompt and just some later follow up and the agent was off and being helpful. I'm seeing this out of several of the agent systems including Claude's Duet and [Dots from ChatGPT](/chatgpt-dots-just-do-things).
 
 ## Troubleshooting Across Home Assistant and UniFi
 
