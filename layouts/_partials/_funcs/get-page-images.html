@@ -1,0 +1,65 @@
+{{- /*
+  Site override of Hugo's embedded _funcs/get-page-images (copied from v0.170.1).
+  It feeds og:image and twitter:image. The only change: raster image resources
+  are returned as a JPEG scaled to fit 1200x1200 (never upscaled) instead of the
+  original file, so link previews fetch ~100-200 KB rather than a multi-MB
+  feature image. SVG and GIF resources, static files and external URLs pass
+  through untouched.
+*/ -}}
+{{- $rasterTypes := slice "jpeg" "png" "webp" "tiff" "bmp" }}
+{{- $imgs := slice }}
+{{- $imgParams := .Params.images }}
+{{- $resources := .Resources.ByType "image" -}}
+{{/* Find featured image resources if the images parameter is empty. */}}
+{{- if not $imgParams }}
+	{{- $featured := $resources.GetMatch "*feature*" -}}
+	{{- if not $featured }}{{ $featured = $resources.GetMatch "{*cover*,*thumbnail*}" }}{{ end -}}
+	{{- with $featured }}
+		{{- $r := . }}
+		{{- if in $rasterTypes .MediaType.SubType }}{{ $r = .Fit "1200x1200 jpg q82" }}{{ end }}
+		{{- $imgs = $imgs | append (dict
+			"Image" $r
+			"RelPermalink" $r.RelPermalink
+			"Permalink" $r.Permalink
+		)
+		}}
+	{{- end }}
+{{- end }}
+{{/* Use the first one of site images as the fallback. */}}
+{{- if and (not $imgParams) (not $imgs) }}
+	{{- with site.Params.images }}
+		{{- $imgParams = first 1 . }}
+	{{- end }}
+{{- end }}
+{{/* Parse page's images parameter. */}}
+{{- range $imgParams }}
+	{{- $img := . }}
+	{{- $url := urls.Parse $img }}
+	{{- if eq $url.Scheme "" }}
+		{{/* Internal image: check page resources first, then global resources. */}}
+		{{- with or ($resources.GetMatch $img) (resources.GetMatch $img) -}}
+			{{- $r := . }}
+		{{- if in $rasterTypes .MediaType.SubType }}{{ $r = .Fit "1200x1200 jpg q82" }}{{ end }}
+			{{- $imgs = $imgs | append (dict
+				"Image" $r
+				"RelPermalink" $r.RelPermalink
+				"Permalink" $r.Permalink
+			)
+			}}
+		{{- else }}
+			{{- $imgs = $imgs | append (dict
+				"RelPermalink" (relURL $img)
+				"Permalink" (absURL $img)
+			)
+			}}
+		{{- end }}
+	{{- else }}
+		{{/* External image */}}
+		{{- $imgs = $imgs | append (dict
+			"RelPermalink" $img
+			"Permalink" $img
+		)
+		}}
+	{{- end }}
+{{- end }}
+{{- return $imgs }}
