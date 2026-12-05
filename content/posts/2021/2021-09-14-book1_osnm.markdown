@@ -7,7 +7,7 @@ slug: book-open-source-network-management
 title: "New Book - Open Source Network Management"
 tags:
   - book
-  - opensource
+  - open-source
   - networkmanagment
 toc: true
 ---
