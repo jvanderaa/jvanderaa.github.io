@@ -81,18 +81,13 @@ go test ./tests/callouts/        # needs hugo on PATH; skipped without it
 
 It checks markup only, not how callouts look: a broken color or spacing rule won't fail it.
 
-CI doesn't run it yet. Changing a workflow file needs a token with GitHub's `workflow` scope, so this step has to be added by hand to `.github/workflows/test-build.yml`, after "Build with Hugo":
-
-```yaml
-      - name: Test callout rendering
-        run: go test ./tests/callouts/
-```
+CI runs it on every pull request, as the "Test callout rendering" step after the Hugo build in `.github/workflows/test-build.yml`.
 
 Two deliberate breakages were run to check that it fails when it should:
 - Making every collapsible start open failed both `-` cases, showing the bad tag.
 - Deleting the render hook (the rollback) failed every callout case.
 
-After a rollback, delete or update this test, because it checks the new markup and will fail.
+After a rollback, delete or update this test, because it checks the new markup and CI will fail.
 
 ## How it was decided
 
@@ -126,7 +121,7 @@ git rm -r tests/callouts          # the test checks the new markup, so it fails 
 hugo --gc --minify                # check the build, then commit and push
 ```
 
-If the "Test callout rendering" step was added to `.github/workflows/test-build.yml`, remove it too.
+Also remove the "Test callout rendering" step from `.github/workflows/test-build.yml`.
 
 The other callout files do nothing once the hook is gone. Delete them too if the rollback is permanent:
 
