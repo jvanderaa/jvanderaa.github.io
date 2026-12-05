@@ -1,0 +1,6 @@
+{{- /* Adds the callout stylesheet once per page. Context: the page. */ -}}
+{{- if not (.Store.Get "calloutAssets") -}}
+  {{- .Store.Set "calloutAssets" true -}}
+  {{- $css := resources.Get "callouts/callouts.css" | minify | fingerprint -}}
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+{{- end -}}
