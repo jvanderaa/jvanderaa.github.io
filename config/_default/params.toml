@@ -42,7 +42,7 @@ enableQuicklink = true
   showTaxonomies = true
   showWordCount = true
   showComments = true
-  sharingLinks = ["mastodon", "linkedin", "reddit", "twitter", "pinterest",  "email", "facebook"]
+  sharingLinks = ["linkedin", "bluesky", "mastodon", "x-twitter", "reddit", "facebook", "email"]
 
 [list]
   showBreadcrumbs = true
