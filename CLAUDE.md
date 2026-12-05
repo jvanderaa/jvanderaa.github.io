@@ -13,6 +13,7 @@ hugo server                                        # local dev server at http://
 hugo --gc --minify                                 # production build (what CI runs)
 hugo new content content/posts/YYYY/YourTitle/index.md   # scaffold a new post
 go run ./cmd/check-more-tag content/posts          # verify posts have a <!-- more --> summary break
+python3 .github/scripts/check-em-dashes.py             # fail if the branch adds an em-dash to content (compares with origin/main)
 go test ./tests/callouts/                          # build a fixture post and check the callout HTML (needs hugo)
 ```
 
@@ -35,3 +36,9 @@ The theme is loaded two ways: Hugo modules (`config/_default/module.toml` + `go.
 - `layouts/partials/comments.html` — giscus comments (GitHub Discussions).
 - Newsletter subscribe forms POST to a Cloudflare Workers endpoint configured in `[newsletter]` in `config/_default/params.toml`.
 - Callouts (`> [!NOTE]`, `> [!WARNING]-`, `> [!EXAMPLE]+`) are drawn by the site's own render hook and `assets/callouts/callouts.css`, not by the `hugo-admonitions` module's styling. The module stays imported only for its translated labels and as the rollback path. See `assets/callouts/README.md`.
+
+## Rules and what enforces them
+
+| Rule | Enforced by |
+| --- | --- |
+| No em-dashes (U+2014) in new post or page prose (the `— Josh` sign-off is fine) | `.github/scripts/check-em-dashes.py`, run in `test-build.yml` |
