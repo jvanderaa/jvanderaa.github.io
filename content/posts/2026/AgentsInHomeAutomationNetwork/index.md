@@ -20,6 +20,7 @@ tags:
   - homeassistant
   - unifi
   - homenet
+  - machine-speed
 author: jvanderaa
 coverAlt: >
   Dark-mode technical illustration of an AI agent bridging wireless smart light
@@ -32,6 +33,8 @@ params:
 ---
 
 My home automation environment had been having challenges at home for some time - where some of my lights were not responding in a reasonable amount of time. Specifically, my Kasa smart switches on the wireless network would take time to respond. I just hadn't made it a priority enough for me to work on and dive into. Nor did I have the proper logging set up for me to visualize and see the events myself. So one day I brought it up with GrokBot, which I have connected to both my UniFi environment and Home Assistant. I originally chalked this up to the internet and service being slow. _I was wrong._
+
+The best part about getting access for the agents to my environments in a proper, secured fashion - I now have the ability to have the agents operate at machine speed. I have [Nautobot](https://docs.nautobot.com) in my home environment. [Tailscale](https://tailscale.com) helps to allow only what is required for the agent to have access to (I didn't just add the agents to Tailscale and say here you go - this is more for an upcoming blog post). And the proper Role-Based Access Control (RBAC) controls for the agents to only have access to what they should. It's an interesting time to be a curious individual.
 
 <!-- more -->
 
