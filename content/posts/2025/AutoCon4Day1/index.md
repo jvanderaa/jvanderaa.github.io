@@ -8,7 +8,7 @@ title: Autocon4 Viewpoint
 toc: true
 tags:
 - ai
-- network_automation
+- network-automation
 - nautobot
 - automation_events
 - community

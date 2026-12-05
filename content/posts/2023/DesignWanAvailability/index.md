@@ -3,7 +3,7 @@ author: Josh VanDeraa
 title: "Designing WAN Availability"
 date: 2023-09-02
 tags:
-  - network_design
+  - network-design
   - wan
 draft: false
 coverAlt: Roads shown

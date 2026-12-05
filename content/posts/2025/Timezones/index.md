@@ -7,7 +7,7 @@ categories:
 title: Network Design with NTP
 toc: true
 tags:
-- network_design
+- network-design
 author: jvanderaa
 params:
   showComments: true
