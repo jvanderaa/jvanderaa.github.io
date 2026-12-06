@@ -58,10 +58,10 @@ Your prompt here. Line breaks are kept.
 {{</* /prompt-terminal */>}}
 ```
 
-And here is the same shortcode rendered live, with the prompt I used to start the callout restyle later in this post:
+And here is the same shortcode rendered live. This is the actual prompt, word for word, that started the callout restyle later in this post:
 
 {{< prompt-terminal model="Claude Opus 5.5" tested="2026-12-04" >}}
-TODO: Josh, paste the prompt you used to start the callout restyle here.
+Is there some way to sharpen the look on them? I look at it and just say that is of lower quality than the rest of the site. Especially when I look at the new AI prompt shortcodes.
 {{< /prompt-terminal >}}
 
 ### How It Is Built
@@ -91,7 +91,7 @@ They came from the [hugo-admonitions](https://github.com/KKKZOZ/hugo-admonitions
 
 ![A warning callout in dark mode before the change: a flat gray-black box with a heavy orange bar on the left, an orange header reading "OpenClaw Warning", and black text on a near-white body.](callouts-dark-before.png "Before: the module's default warning callout in dark mode.")
 
-When I asked the agent to dig into it, it put specifics behind my gut feeling:
+I started by asking the agent "What handles the note shortcodes?", then followed with the prompt shown live above. The agent put specifics behind my gut feeling:
 
 - In dark mode, the header was a flat gray-black slab sitting on the site's slate background. The body was near white with black text.
 - The corners were 4px with a heavy 4px bar on the left, while the prompt block has 12px corners and a hairline edge.
@@ -105,7 +105,13 @@ Rather than going straight to code, the agent mocked up three looks in the brows
 - **B, Quiet aside:** the same corners, hairline edge, and monospace label as the prompt block, but sitting lightly on the page.
 - **C, Rail:** just a thin colored line and a label, no box. Easy to skim right past.
 
-I picked B, and asked for the title row to be tighter, about 6px above and below. Here is the same warning after:
+I picked B, with one change:
+
+{{< prompt-terminal model="Claude Opus 5.5" tested="2026-12-04" >}}
+B quiet side looks a bit sharper. But I think also needs to have less padding above and below the title.
+{{< /prompt-terminal >}}
+
+The agent tightened the title row to about 6px above and below. Here is the same warning after:
 
 ![The same warning callout in dark mode after the change: a rounded box with a thin amber-tinted edge over a faint tint, a small uppercase WARNING label chip with a line icon, then the title "OpenClaw Warning" and body text in the site's normal colors.](callouts-dark-after.png "After: the quiet aside style in dark mode.")
 
@@ -146,7 +152,13 @@ I would not have measured contrast ratios on my own. I would have looked at it, 
 
 ### Rolling Back
 
-The rollback comes down to deleting one file, the site's render hook:
+Before any of this was built, I asked for a way back:
+
+{{< prompt-terminal model="Claude Opus 5.5" tested="2026-12-04" >}}
+Let's go with it in a worktree for a new branch to push forward. Let's also document how we get back to the old site in case everything blows up on us. But I don't think that will happen. This document can just be a simple readme in the directory. We are probably going to be due to do a blog post written to show what we have all updated and how.
+{{< /prompt-terminal >}}
+
+That last sentence is how this post got started. The rollback comes down to deleting one file, the site's render hook:
 
 ```bash
 git rm layouts/_default/_markup/render-blockquote-alert.html
@@ -156,7 +168,7 @@ hugo --gc --minify
 
 With the render hook gone, Hugo falls back to the module's hook and its original stylesheet. That only works because the module is still imported, which is why it stays in `config/_default/module.toml`.
 
-The second line is there because the change also added a small Go test that builds a fixture post with every callout variant and checks the HTML. It confirms that `-` callouts start closed, `+` callouts start open, and every type gets its label and icon. CI runs it on every pull request. It checks the new markup, so a rollback removes the test and its CI step along with the hook.
+The second line is there because of a follow-up question I asked once the change was up for review: "Is there a way to write a test that validates the collapsed state and the boxes rendered?" The answer was a small Go test that builds a fixture post with every callout variant and checks the HTML. It confirms that `-` callouts start closed, `+` callouts start open, and every type gets its label and icon. CI runs it on every pull request. It checks the new markup, so a rollback removes the test and its CI step along with the hook.
 
 > [!TIP]
 > If you are customizing a Hugo module's output, write down the rollback before you merge. Mine lives in `assets/callouts/README.md` next to the stylesheet, along with the reasoning, the three options, the review rounds, and the test.
