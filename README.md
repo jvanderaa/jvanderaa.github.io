@@ -6,7 +6,7 @@ Personal blog site migrated to Hugo with the Congo theme.
 
 ### Prerequisites
 
-- [Hugo Extended](https://gohugo.io/installation/) (v0.170.0, pinned in `.tool-versions`)
+- [Hugo Extended](https://gohugo.io/installation/) (the version pinned in `.tool-versions`)
 - Go (for modules)
 
 ### Setup
@@ -47,6 +47,26 @@ Run the sidebar behavior checks with Node.js:
 
 ```bash
 node --test tests/reading-agenda.test.cjs
+```
+
+### Share links partial
+
+`layouts/_partials/sharing-links.html` is the site's copy of Congo's share-links
+partial, and it must stay. Congo v2.14.0's own version reads `site.Data.sharing`.
+Hugo deprecated `.Site.Data` in v0.156.0 and later removed it, so on current Hugo
+the theme's partial fails the build with:
+
+```text
+ERROR deprecated: .Site.Data was deprecated in Hugo v0.156.0 and subsequently removed. Use hugo.Data instead.
+```
+
+The site's copy reads `hugo.Data.sharing` instead, and because it has the same
+path it replaces the theme's version, which then never runs. If you delete the
+override, the build breaks until Congo ships a release that uses `hugo.Data`.
+Before removing it, check the theme's partial for `site.Data`:
+
+```bash
+grep -n "Data.sharing" "$(hugo config mounts | grep -o '"dir": "[^"]*congo[^"]*"' | head -1 | cut -d'"' -f4)/layouts/_partials/sharing-links.html"
 ```
 
 ### Creating a New Post
