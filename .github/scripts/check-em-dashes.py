@@ -21,7 +21,7 @@ def git(*args):
 
 
 merge_base = git('merge-base', base, head).strip()
-diff = git('diff', '-U0', '--no-color', f'{merge_base}', head, '--', 'content/*.md', 'content/*.markdown')
+diff = git("diff", "-U0", "--no-color", merge_base, head, "--", ":(glob)content/**/*.md", ":(glob)content/**/*.markdown")
 
 problems = []
 path = None
