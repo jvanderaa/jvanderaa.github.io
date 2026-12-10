@@ -96,9 +96,10 @@
   <circle cx="650" cy="480" r="5.5" fill="#FBBF24"/>
   <circle cx="650" cy="480" r="26" fill="none" stroke="#FBBF24" stroke-width="1.2" opacity="0.35"/>
 
-  <!-- Prometheus : STORE -->
-  <text x="900" y="414" text-anchor="middle" fill="#6E93AC" font-family="Menlo, monospace" font-size="12" letter-spacing="3">STORE</text>
-  <text x="900" y="440" text-anchor="middle" fill="#DCEBF7" font-family="Menlo, monospace" font-weight="700" font-size="21">Prometheus</text>
+  <!-- VictoriaMetrics & VictoriaLogs : STORE -->
+  <text x="900" y="408" text-anchor="middle" fill="#6E93AC" font-family="Menlo, monospace" font-size="12" letter-spacing="3">METRICS &amp; LOGS</text>
+  <text x="900" y="433" text-anchor="middle" fill="#DCEBF7" font-family="Menlo, monospace" font-weight="700" font-size="19">VictoriaMetrics</text>
+  <text x="900" y="454" text-anchor="middle" fill="#9FC1D8" font-family="Menlo, monospace" font-weight="700" font-size="16">&amp; VictoriaLogs</text>
   <circle cx="900" cy="480" r="13" fill="#0C2033" stroke="#38BDF8" stroke-width="3.5"/>
   <circle cx="900" cy="480" r="4" fill="#38BDF8"/>
 
