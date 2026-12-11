@@ -1,5 +1,5 @@
 ---
-date: 2026-12-09
+date: 2026-12-11T09:30:00-06:00
 draft: false
 slug: osnm2-translations
 categories:
@@ -28,9 +28,14 @@ params:
 
 I've got a short update on the second edition of my book, Open Source Network Management. The digital edition now comes with Spanish, French, Brazilian Portuguese, and German versions, on top of the English. I'm not charging extra for them, including if you already bought the digital book or the print + digital bundle.
 
-If you already own a digital copy, open any expired download link from your purchase email and click **Send me fresh links**. The fresh email includes the new language files in PDF and EPUB.
-
 <!-- more -->
+
+## If you already bought the digital edition
+
+If you already bought the digital edition or the print + digital bundle, open a download link from your book purchase email. Download links last 7 days. Once the link has expired, the page shows a **Send me fresh links** button. Click it and a new email goes to the same address, with the English files plus the Spanish, French, Brazilian Portuguese, and German files in PDF and EPUB.
+
+If your link hasn't expired yet, that button won't work until it does. You can wait, or reply to your purchase email and ask for fresh links.
+
 
 I should be upfront about how these were made. I wrote the English book. In Chapter 1 I say that the agents aren't writing it, I am, and I still mean that for the English edition. For the translations, I ran the manuscript through an agent pipeline, followed by automated structure checks and a second-model review pass against the English. I wrote more about working with agents that way in [Agentic Engineers and Vibe Coders](/agentic-engineers-and-vibe-coders/).
 
