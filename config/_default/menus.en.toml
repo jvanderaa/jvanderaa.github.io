@@ -45,11 +45,18 @@
   name = "Subscribe"
   pageRef = "subscribe"
   weight = 40
+  [main.params]
+    button = true
 
 [[main]]
-  name = "Tags"
-  pageRef = "tags"
+  name = "Topics"
+  pageRef = "topics"
   weight = 30
+
+[[main]]
+  name = "Speaking"
+  url = "/about/#speaking"
+  weight = 33
 
 [[main]]
   identifier = "appearance"
