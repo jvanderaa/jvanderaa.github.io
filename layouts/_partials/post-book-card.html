@@ -1,0 +1,22 @@
+{{- /*
+  End-of-post OSNM 2nd Edition card. At most one book pitch per post:
+  skipped when the post already links to osnm.josh-v.com, uses the osnm-cta
+  shortcode, or contains an "Advertisement" callout. Front matter
+  bookCard = "none" turns it off, "lab" or "generic" forces a variant.
+  The lab variant is used when bookCard = "lab", or when the post builds on
+  the book's lab (says "book's lab" / "OSNM lab", or links the OSNM lab files).
+*/ -}}
+{{- $p := . -}}
+{{- if and $p.IsPage (eq $p.Section "posts") -}}
+  {{- $mode := $p.Params.bookCard | default "auto" -}}
+  {{- $raw := $p.RawContent -}}
+  {{- $pitched := or (strings.Contains $raw "osnm.josh-v.com") (strings.Contains $raw "osnm-cta") (strings.Contains $raw "Advertisement") -}}
+  {{- if and (ne $mode "none") (or (ne $mode "auto") (not $pitched)) (not $pitched) -}}
+    {{- $lab := or (eq $mode "lab") (and (eq $mode "auto") (findRE "(?i)book.s lab|osnm lab|osnm-design-builder-lab|lab from my .{0,40}book" $raw)) -}}
+    {{- if $lab -}}
+      {{ partial "osnm-book-card.html" (dict "content" "post_card_lab" "title" "This lab comes from my book" "text" "Open Source Network Management, 2nd Edition builds the lab behind posts like this one, from the source of truth to full observability.") }}
+    {{- else -}}
+      {{ partial "osnm-book-card.html" (dict "content" "post_card" "title" "Open Source Network Management, 2nd Edition" "text" "My hands-on book on running a network management platform from open source tools, from the source of truth to full observability.") }}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}

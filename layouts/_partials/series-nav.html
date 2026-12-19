@@ -1,0 +1,27 @@
+{{- /*
+  Series navigation for posts listed in data/topics.yml under "series".
+  Shows the series name, the position, and links to the previous and next part.
+*/ -}}
+{{- $page := . -}}
+{{- if and $page.IsPage (eq $page.Section "posts") hugo.Data.topics -}}
+  {{- range hugo.Data.topics.series -}}
+    {{- $series := . -}}
+    {{- $slugs := .posts -}}
+    {{- if in $slugs $page.Params.slug -}}
+      {{- $idx := index (where $slugs "." $page.Params.slug) 0 -}}
+      {{- $pos := 0 -}}
+      {{- range $i, $s := $slugs }}{{ if eq $s $page.Params.slug }}{{ $pos = $i }}{{ end }}{{ end -}}
+      {{- $all := where (where site.RegularPages "Section" "posts") "Draft" false -}}
+      <nav class="series-nav not-prose" aria-label="Series navigation">
+        <p class="series-nav__label"><span class="topics-kicker">Series</span> <a href="{{ "topics/" | relURL }}#series-{{ $series.id }}">{{ $series.title }}</a> <span class="series-nav__pos">Part {{ add $pos 1 }} of {{ len $slugs }}</span></p>
+        <ol class="series-nav__list">
+          {{- range $i, $s := $slugs -}}
+            {{- range where $all "Params.slug" $s -}}
+              <li{{ if eq $s $page.Params.slug }} aria-current="page"{{ end }}><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
+            {{- end -}}
+          {{- end -}}
+        </ol>
+      </nav>
+    {{- end -}}
+  {{- end -}}
+{{- end -}}

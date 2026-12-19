@@ -1,0 +1,21 @@
+{{- /*
+  Related posts at the end of a blog post, based on shared tags and categories.
+*/ -}}
+{{- if and .IsPage (eq .Section "posts") -}}
+  {{- $rel := site.RegularPages.Related . | default slice -}}{{- $related := first 3 (where (where $rel "Section" "posts") "Draft" false) -}}
+  {{- with $related -}}
+    <section class="related-posts print:hidden" aria-labelledby="related-posts-title">
+      <h2 id="related-posts-title" class="related-posts__title">Related posts</h2>
+      <ul class="related-posts__grid">
+        {{- range . -}}
+          <li>
+            <a href="{{ .RelPermalink }}">
+              <span class="related-posts__meta">{{ .Date.Format "2006-01-02" }} &middot; {{ .ReadingTime }} min read</span>
+              <span class="related-posts__name">{{ .Title | emojify }}</span>
+            </a>
+          </li>
+        {{- end -}}
+      </ul>
+    </section>
+  {{- end -}}
+{{- end -}}
