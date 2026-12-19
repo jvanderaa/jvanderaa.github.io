@@ -6,9 +6,9 @@
 {{- $books := index hugo.Data (.Get "path" | default "books") -}}
 <ul class="bookshelf not-prose" role="list">
   {{- range $books }}
-  {{- $url := .url }}
+  {{- $url := .url }}{{ if strings.HasPrefix $url "https://osnm.josh-v.com" }}{{ $url = partial "osnm-url.html" "bookshelf" }}{{ end }}
   <li class="bookshelf__item">
-    <a class="bookshelf__link" href="{{ $url }}"{{ if strings.HasPrefix $url "http" }} target="_blank" rel="noopener"{{ end }}>
+    <a class="bookshelf__link" href="{{ $url | htmlUnescape | safeHTML }}"{{ if strings.HasPrefix $url "http" }} target="_blank" rel="noopener"{{ end }}>
       <span class="bookshelf__frame">
       {{- $cover := "" }}{{ with .cover }}{{ $cover = resources.Get . }}{{ end }}
       {{- with $cover }}

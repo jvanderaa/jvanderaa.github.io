@@ -1,0 +1,16 @@
+{{- /*
+  Build a link to the OSNM site with the blog refresh UTM parameters.
+  Context: a utm_content value, e.g. "hero", or a dict with
+  "content" and an optional "fragment" (such as "adventures") or "path".
+  Usage: {{ partial "osnm-url.html" "hero" }}
+         {{ partial "osnm-url.html" (dict "content" "books_shelf_adventures" "fragment" "adventures") }}
+*/ -}}
+{{- $content := . -}}
+{{- $fragment := "" -}}
+{{- $path := "/" -}}
+{{- if reflect.IsMap . -}}
+  {{- $content = .content -}}
+  {{- with .fragment }}{{ $fragment = printf "#%s" . }}{{ end -}}
+  {{- with .path }}{{ $path = . }}{{ end -}}
+{{- end -}}
+{{- printf "https://osnm.josh-v.com%s?utm_source=josh-v.com&utm_medium=referral&utm_campaign=blog_refresh&utm_content=%s%s" $path $content $fragment -}}
