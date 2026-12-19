@@ -1638,10 +1638,10 @@ html.dark .related-posts__grid a:hover { border-color: rgb(var(--color-primary-5
 .shelf h2 { margin: 0 0 0.6rem; font-weight: 800; color: rgb(var(--color-neutral-900)); }
 .shelf h3 { margin: 0 0 0.35rem; font-weight: 700; color: rgb(var(--color-neutral-900)); }
 .shelf p { margin: 0 0 0.75rem; line-height: 1.6; color: rgb(var(--color-neutral-700)); }
-.shelf a { color: rgb(var(--color-primary-700)); }
+.shelf a:not(.home-hero__btn) { color: rgb(var(--color-primary-700)); }
 html.dark .shelf h2, html.dark .shelf h3 { color: rgb(var(--color-neutral-100)); }
 html.dark .shelf p { color: rgb(var(--color-neutral-300)); }
-html.dark .shelf a { color: rgb(var(--color-primary-300)); }
+html.dark .shelf a:not(.home-hero__btn) { color: rgb(var(--color-primary-300)); }
 
 .shelf-hero {
   display: grid;
