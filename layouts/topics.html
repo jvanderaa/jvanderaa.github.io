@@ -1,0 +1,98 @@
+{{ define "main" }}
+  {{- $tags := site.Taxonomies.tags -}}
+  {{- $bySlug := dict -}}
+  {{- range $k, $v := $tags -}}
+    {{- $bySlug = merge $bySlug (dict (path.Base $v.Page.RelPermalink) $v) -}}
+  {{- end -}}
+  {{- $posts := where (where site.RegularPages "Section" "posts") "Draft" false -}}
+  <article class="topics-page">
+    <header class="topics-page__head">
+      <p class="topics-kicker">Topics</p>
+      <h1>Find the posts you came for</h1>
+      <p>Browse by what you are working on. Every tag keeps its own page, and the full A to Z list is at the bottom.</p>
+    </header>
+
+    <div class="topics-grid">
+      {{ range hugo.Data.topics.groups }}
+        <section class="topics-group{{ if .bookCard }} topics-group--book{{ end }}">
+          <h2>{{ .title }}</h2>
+          {{ with .text }}<p class="topics-group__text">{{ . }}</p>{{ end }}
+          <ul class="topics-list">
+            {{ with .posts }}
+              {{ $want := . }}
+              {{ $found := slice }}
+              {{ range $posts }}
+                {{ if in $want .Params.slug }}{{ $found = $found | append . }}{{ end }}
+              {{ end }}
+              {{ range $found.ByDate.Reverse }}
+                <li><a href="{{ .RelPermalink }}"><span>{{ .Title }}</span><span class="topics-list__meta">{{ .Date.Format "2006-01-02" }}</span></a></li>
+              {{ end }}
+            {{ end }}
+            {{ range .items }}
+              {{ if .tag }}
+                {{ $term := index $bySlug .tag }}
+                {{ with $term }}
+                  <li><a href="{{ .Page.RelPermalink }}"><span>{{ .Page.Title }}</span><span class="topics-list__meta">{{ .Count }} {{ if eq .Count 1 }}post{{ else }}posts{{ end }}</span></a></li>
+                {{ else }}
+                  {{ warnf "topics: tag %q not found" .tag }}
+                {{ end }}
+              {{ else if .tags }}
+                {{ $seen := slice }}
+                {{ $terms := slice }}
+                {{ range .tags }}
+                  {{ with index $bySlug . }}
+                    {{ $terms = $terms | append (dict "page" .Page "n" .Count) }}
+                    {{ range .Pages }}{{ $seen = $seen | append .RelPermalink }}{{ end }}
+                  {{ else }}
+                    {{ warnf "topics: tag %q not found" . }}
+                  {{ end }}
+                {{ end }}
+                {{ $n := len (uniq $seen) }}
+                <li class="topics-list__merged">
+                  <span class="topics-list__label">{{ .label }} <span class="topics-list__meta">{{ $n }} {{ if eq $n 1 }}post{{ else }}posts{{ end }}</span></span>
+                  <span class="topics-list__alts">{{ range $i, $t := $terms }}{{ if $i }}<span aria-hidden="true"> &middot; </span>{{ end }}<a href="{{ $t.page.RelPermalink }}">{{ $t.page.Title }}</a>{{ end }}</span>
+                </li>
+              {{ else if .url }}
+                <li><a href="{{ .url | relURL }}"><span>{{ .label }}</span>{{ with .meta }}<span class="topics-list__meta">{{ . }}</span>{{ end }}</a></li>
+              {{ end }}
+            {{ end }}
+          </ul>
+          {{ if .bookCard }}
+            {{ partial "osnm-book-card.html" (dict "content" "topics_observability" "title" "Open Source Network Management, 2nd Edition" "text" "Thirteen hands-on chapters that build this stack, from the source of truth to full observability, in a lab you can follow along with.") }}
+          {{ end }}
+        </section>
+      {{ end }}
+    </div>
+
+    {{ range hugo.Data.topics.series }}
+      <section class="series-box" aria-labelledby="series-{{ .id }}">
+        <div class="series-box__intro">
+          <p class="topics-kicker">Series</p>
+          <h2 id="series-{{ .id }}">{{ .title }}</h2>
+          <p>{{ .text }}</p>
+        </div>
+        <ol class="series-box__list">
+          {{ range .posts }}
+            {{ with index (where $posts "Params.slug" "in" (slice .)) 0 }}
+              <li><a href="{{ .RelPermalink }}">{{ .Title }}</a><span class="topics-list__meta">{{ .Date.Format "2006-01-02" }}</span></li>
+            {{ else }}
+              {{ warnf "topics: series post %q not found" . }}
+            {{ end }}
+          {{ end }}
+        </ol>
+      </section>
+    {{ end }}
+
+    <details class="topics-all">
+      <summary>All tags, A to Z</summary>
+      <p>The original tag index is still at <a href="{{ "tags/" | relURL }}">/tags/</a>.</p>
+      <ul class="topics-all__list">
+        {{ range $name, $term := $tags }}
+          {{ if $term.Count }}
+            <li><a href="{{ $term.Page.RelPermalink }}">{{ $term.Page.Title }} <span>{{ $term.Count }}</span></a></li>
+          {{ end }}
+        {{ end }}
+      </ul>
+    </details>
+  </article>
+{{ end }}

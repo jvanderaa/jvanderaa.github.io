@@ -1,19 +1,53 @@
 {{- /*
-  Site override of Congo's home/profile.html (theme v2.14.0). The only change is
-  the "Start here" row between the intro and the recent posts, driven by
-  data/start_here.yml. Styles: .start-here in assets/css/custom.css.
+  Site override of Congo's home/profile.html (theme v2.14.0).
+  Blog refresh: left-aligned intro next to an OSNM 2nd Edition book card,
+  the "Start here" row (data/start_here.yml), then one featured post and a
+  dated list of recent posts.
 */ -}}
-<article
-  class="{{ if not .Site.Params.homepage.showRecent }}
-    h-full
-  {{ end }} flex flex-col items-center justify-center text-center"
->
-  {{ partial "profile.html" }}
-  <section class="prose dark:prose-invert">{{ .Content | emojify }}</section>
-</article>
+{{- $author := site.Language.Params.Author -}}
+{{- $cover := resources.Get "images/books/osnm2-cover.png" -}}
+<section class="home-intro" aria-labelledby="home-intro-name">
+  <div class="home-intro__text">
+    <div class="home-intro__who">
+      {{ with $author.image }}
+        {{ with resources.Get . }}
+          {{ $img := .Fill "192x192 smart" }}
+          <img class="home-intro__avatar" src="{{ $img.RelPermalink }}" width="96" height="96" alt="{{ $author.name }}">
+        {{ end }}
+      {{ end }}
+      <div>
+        <h1 id="home-intro-name" class="home-intro__name">{{ $author.name | default site.Title }}</h1>
+        {{ with $author.headline }}<p class="home-intro__headline">{{ . }}</p>{{ end }}
+      </div>
+    </div>
+    <div class="home-intro__bio">{{ .Content }}</div>
+    <p class="home-intro__cta">
+      <a class="home-hero__btn home-hero__btn--primary" href="{{ "subscribe/" | relURL }}">Get new posts by email</a>
+    </p>
+    <div class="home-intro__links">{{ partial "author-links.html" . }}</div>
+  </div>
+
+  <aside class="home-book" aria-labelledby="home-book-title">
+    {{ with $cover }}
+      {{ $one := .Resize "320x webp q85" }}
+      {{ $two := .Resize "640x webp q85" }}
+      <a class="home-book__cover" href="{{ partial "osnm-url.html" "hero" | htmlUnescape | safeHTML }}" tabindex="-1" aria-hidden="true">
+        <img src="{{ $one.RelPermalink }}" srcset="{{ $one.RelPermalink }} 1x, {{ $two.RelPermalink }} 2x" width="{{ $one.Width }}" height="{{ $one.Height }}" alt="">
+      </a>
+    {{ end }}
+    <div class="home-book__body">
+      <p class="topics-kicker">My book</p>
+      <h2 id="home-book-title" class="home-book__title">Open Source Network Management, 2nd Edition</h2>
+      <p class="home-book__text">Thirteen hands-on chapters that build a complete network management platform from open source tools, from the source of truth to full observability.</p>
+      <p class="home-book__text">The digital edition comes in five languages, and there are add-on adventure chapters if you want to swap in a different tool.</p>
+      <a class="home-hero__btn home-hero__btn--primary" href="{{ partial "osnm-url.html" "hero" | htmlUnescape | safeHTML }}">Get the book</a>
+    </div>
+  </aside>
+</section>
+
 {{ with hugo.Data.start_here }}
   <section class="start-here" aria-labelledby="start-here-title">
-    <h2 id="start-here-title" class="mt-8 text-2xl font-extrabold">Start here</h2>
+    <h2 id="start-here-title" class="home-section-title">Start here</h2>
     <ul class="start-here__grid">
       {{ range . }}
         {{ $meta := .label }}
@@ -33,6 +67,49 @@
     </ul>
   </section>
 {{ end }}
-<section>
-  {{ partial "recent-articles.html" . }}
-</section>
+
+{{ if site.Params.homepage.showRecent | default false }}
+  {{ $recent := first (site.Params.homepage.recentLimit | default 10) (where site.RegularPages "Type" "in" site.Params.mainSections) }}
+  {{ with index $recent 0 }}
+    {{ $images := .Resources.ByType "image" }}
+    {{ $feature := $images.GetMatch (.Params.feature | default "*feature*") }}
+    <section class="home-latest" aria-labelledby="home-latest-title">
+      <div class="home-section-head">
+        <h2 id="home-latest-title" class="home-section-title">Latest</h2>
+        <a class="home-section-more" href="{{ "posts/" | relURL }}">All posts <span aria-hidden="true">&rarr;</span></a>
+      </div>
+      <article class="home-featured{{ if not $feature }} home-featured--noimage{{ end }}">
+        {{ with $feature }}
+          <a class="home-featured__image" href="{{ $.RelPermalink }}" tabindex="-1" aria-hidden="true">
+            <img src="{{ (.Resize "960x webp q82").RelPermalink }}" alt="" loading="lazy">
+          </a>
+        {{ end }}
+        <div class="home-featured__body">
+          <p class="topics-kicker">Featured</p>
+          <h3 class="home-featured__title"><a href="{{ .RelPermalink }}">{{ .Title | emojify }}</a></h3>
+          <p class="home-featured__meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time> &middot; {{ .ReadingTime }} min read</p>
+          <div class="home-featured__summary">{{ .Summary | emojify }}</div>
+          {{ with .GetTerms "tags" }}
+            <p class="home-chips">{{ range first 4 . }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}</p>
+          {{ end }}
+        </div>
+      </article>
+    </section>
+  {{ end }}
+
+  {{ with after 1 $recent }}
+    <section class="home-recent" aria-labelledby="home-recent-title">
+      <h2 id="home-recent-title" class="home-section-title">Recent posts</h2>
+      <ul class="home-list">
+        {{ range . }}
+          <li class="home-list__item">
+            <time class="home-list__date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+            <a class="home-list__title" href="{{ .RelPermalink }}">{{ .Title | emojify }}</a>
+            <span class="home-list__read">{{ .ReadingTime }} min</span>
+          </li>
+        {{ end }}
+      </ul>
+      <p class="home-recent__more"><a href="{{ "posts/" | relURL }}">Browse the archive <span aria-hidden="true">&rarr;</span></a></p>
+    </section>
+  {{ end }}
+{{ end }}

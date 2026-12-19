@@ -1,0 +1,33 @@
+{{- /*
+  Site override of Congo's render-link.html (theme v2.14.0). The only change:
+  links to osnm.josh-v.com get the blog refresh UTM parameters, with
+  utm_content set from the page (post_body, books_shelf, page_body).
+*/ -}}
+{{- $link := .Destination -}}
+{{- $isRemote := strings.HasPrefix $link "http" -}}
+{{- if not $isRemote }}
+  {{- $url := urls.Parse .Destination -}}
+  {{- if $url.Path }}
+    {{- $fragment := "" }}
+    {{- with $url.Fragment }}{{ $fragment = printf "#%s" . }}{{ end -}}
+    {{- with .Page.GetPage $url.Path }}
+      {{ $link = printf "%s%s" .Permalink $fragment }}
+    {{ else }}
+      {{- if hasSuffix $url.Path ".md" }}
+        {{ warnf "[CONGO] Can't resolve: %s" .Destination }}
+      {{ end -}}
+    {{ end -}}
+  {{ end -}}
+{{ end -}}
+{{- if and (strings.HasPrefix $link "https://osnm.josh-v.com") (not (strings.Contains $link "utm_")) -}}
+  {{- $u := urls.Parse $link -}}
+  {{- $content := "page_body" -}}
+  {{- if eq .Page.Section "posts" }}{{ $content = "post_body" }}{{ else if eq .Page.File.BaseFileName "book" }}{{ $content = "books_shelf" }}{{ end -}}
+  {{- $q := printf "utm_source=josh-v.com&utm_medium=referral&utm_campaign=blog_refresh&utm_content=%s" $content -}}
+  {{- $search := $q -}}
+  {{- with $u.RawQuery }}{{ $search = printf "%s&%s" . $q }}{{ end -}}
+  {{- $frag := "" -}}
+  {{- with $u.Fragment }}{{ $frag = printf "#%s" . }}{{ end -}}
+  {{- $link = printf "%s://%s%s?%s%s" $u.Scheme $u.Host $u.Path $search $frag -}}
+{{- end -}}
+<!-- prettier-ignore --><a href="{{ $link | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if $isRemote }} target="_blank" rel="noreferrer"{{ end }}>{{- .Text | safeHTML -}}</a>

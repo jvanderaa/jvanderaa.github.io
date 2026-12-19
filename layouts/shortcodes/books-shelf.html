@@ -1,0 +1,99 @@
+{{- /*
+  Books page product shelf. Rendered by content/book.md.
+  Order: OSNM 2nd Edition, add-on adventure chapters, the two Packt co-authored
+  books, then the first edition. Names and prices of the adventures were
+  checked on osnm.josh-v.com on 2026-12-19. Links to osnm.josh-v.com carry the
+  blog refresh UTM parameters.
+*/ -}}
+{{- $osnm := resources.Get "images/books/osnm2-cover.png" -}}
+{{- $mno := resources.Get "images/books/mno-cover.jpg" -}}
+{{- $nautobot := resources.Get "images/books/nautobot-cover.jpg" -}}
+{{- $osnm1 := resources.Get "images/books/osnm1-cover.png" -}}
+<div class="shelf not-prose">
+
+  <section class="shelf-hero" aria-labelledby="shelf-osnm">
+    {{- with $osnm }}
+      {{- $one := .Resize "420x webp q85" }}
+      {{- $two := .Resize "840x webp q85" }}
+      <a class="shelf-hero__cover" href="{{ partial "osnm-url.html" "books_shelf" | htmlUnescape | safeHTML }}" tabindex="-1" aria-hidden="true">
+        <img src="{{ $one.RelPermalink }}" srcset="{{ $one.RelPermalink }} 1x, {{ $two.RelPermalink }} 2x" width="{{ $one.Width }}" height="{{ $one.Height }}" alt="">
+      </a>
+    {{- end }}
+    <div class="shelf-hero__body">
+      <p class="topics-kicker">Latest book &middot; Author</p>
+      <h2 id="shelf-osnm">Open Source Network Management, 2nd Edition</h2>
+      <p>The <strong>Second Edition</strong> is out now, a rebuilt and modernized version of the first. Across thirteen hands-on chapters it walks through building a complete, modern network management platform from open source tools on your own infrastructure, from the source of truth all the way to full observability. Everything runs in a real <a href="https://containerlab.dev/">Containerlab</a> lab you can follow along with end to end.</p>
+      <p>The digital edition comes in five languages: English, Spanish, French, Brazilian Portuguese, and German.</p>
+      <p class="shelf-actions">
+        <a class="home-hero__btn home-hero__btn--primary" href="{{ partial "osnm-url.html" "books_shelf" | htmlUnescape | safeHTML }}">Get the book</a>
+        <a class="home-hero__btn" href="{{ partial "osnm-url.html" (dict "content" "books_shelf_sample" "path" "/sample/osnm2-sample.pdf") | htmlUnescape | safeHTML }}">Read Chapter 1 free (PDF)</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="shelf-section" aria-labelledby="shelf-adventures">
+    <h2 id="shelf-adventures">Add-on adventure chapters</h2>
+    <p class="shelf-section__text">Optional chapters that take the book's stack somewhere else: swap one layer for a different tool, or replace several layers with one integrated system. The rest of the lab stays as you built it.</p>
+    <ul class="shelf-adventures">
+      <li class="shelf-adventure">
+        <p class="shelf-adventure__kind">All-in-one &middot; replaces Ch 7&ndash;10</p>
+        <h3>LibreNMS: the All-in-One Alternative</h3>
+        <p>One integrated monitoring system in place of the Telegraf to Grafana pipeline.</p>
+        <p class="shelf-adventure__buy"><span class="shelf-price">$7.99</span> <a href="{{ partial "osnm-url.html" (dict "content" "books_shelf_adventure_librenms" "fragment" "adventure-librenms") | htmlUnescape | safeHTML }}">See it on osnm.josh-v.com <span aria-hidden="true">&rarr;</span></a></p>
+      </li>
+      <li class="shelf-adventure">
+        <p class="shelf-adventure__kind">Swaps the logs layer &middot; Ch 9</p>
+        <h3>Graylog for Network Event Management</h3>
+        <p>Graylog as the network event store, in place of VictoriaLogs.</p>
+        <p class="shelf-adventure__buy"><span class="shelf-price">$3.99</span> <a href="{{ partial "osnm-url.html" (dict "content" "books_shelf_adventure_graylog" "fragment" "adventure-graylog") | htmlUnescape | safeHTML }}">See it on osnm.josh-v.com <span aria-hidden="true">&rarr;</span></a></p>
+      </li>
+      <li class="shelf-adventure">
+        <p class="shelf-adventure__kind">All adventures</p>
+        <h3>All-Adventures Library Pass</h3>
+        <p>Graylog, LibreNMS, and any adventures added later, in one purchase.</p>
+        <p class="shelf-adventure__buy"><span class="shelf-price">$19.99</span> <a href="{{ partial "osnm-url.html" (dict "content" "books_shelf_adventure_pass" "fragment" "adventure-pass") | htmlUnescape | safeHTML }}">See it on osnm.josh-v.com <span aria-hidden="true">&rarr;</span></a></p>
+      </li>
+    </ul>
+  </section>
+
+  <section class="shelf-section" aria-labelledby="shelf-packt">
+    <h2 id="shelf-packt">Co-authored for Packt</h2>
+    <div class="shelf-books">
+      <article class="shelf-book">
+        {{- with $mno }}
+          {{- $one := .Resize "300x webp q85" }}
+          <img class="shelf-book__cover" src="{{ $one.RelPermalink }}" width="{{ $one.Width }}" height="{{ $one.Height }}" alt="Modern Network Observability cover" loading="lazy">
+        {{- end }}
+        <div>
+          <h3>Modern Network Observability</h3>
+          <p class="shelf-book__meta">Co-author &middot; Packt, 2024</p>
+          <p><em>Modern Network Observability</em> (Packt, 2024) is a hands-on guide I co-wrote with David Flores and Christian Adell. It builds a network observability stack from open source tools: Telegraf to collect the data, Prometheus to store and alert on it, and Grafana to visualize it. From there it shows how to enrich that data with a source of truth and put it to work in a network automation strategy. Eric Chou and Damien Garros wrote the forewords.</p>
+          <p class="shelf-book__links"><a href="{{ "observability/" | relURL }}">More about the book</a> <a href="https://a.co/d/1SDM5EM">Get it on Amazon</a></p>
+        </div>
+      </article>
+      <article class="shelf-book">
+        {{- with $nautobot }}
+          {{- $one := .Resize "300x webp q85" }}
+          <img class="shelf-book__cover" src="{{ $one.RelPermalink }}" width="{{ $one.Width }}" height="{{ $one.Height }}" alt="Network Automation with Nautobot cover" loading="lazy">
+        {{- end }}
+        <div>
+          <h3>Network Automation with Nautobot</h3>
+          <p class="shelf-book__meta">Co-author &middot; Packt, 2024</p>
+          <p>I'm proud to be one of the authors of <em>Network Automation with Nautobot</em> (Packt, 2024). The book covers how to document your network in Nautobot to accelerate your network automation journey, apply NetDevOps by using Nautobot as the network source of truth, and minimize tool sprawl by extending, using, or building Nautobot Apps.</p>
+          <p class="shelf-book__links"><a href="{{ "nautobot_book/" | relURL }}">More about the book</a> <a href="https://a.co/d/7JPvYpC">Get it on Amazon</a></p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="shelf-section shelf-first" aria-labelledby="shelf-first">
+    {{- with $osnm1 }}
+      {{- $one := .Resize "160x webp q85" }}
+      <img class="shelf-first__cover" src="{{ $one.RelPermalink }}" width="{{ $one.Width }}" height="{{ $one.Height }}" alt="Open Source Network Management, First Edition cover" loading="lazy">
+    {{- end }}
+    <div>
+      <h2 id="shelf-first">Open Source Network Management, First Edition</h2>
+      <p>My first book, written during the pandemic and published on <a href="https://leanpub.com/opensourcenetworkmanagement/">Leanpub</a> in 2021. It introduced a set of open source tools for getting started with network management. For the current version of that material, rebuilt from the ground up, pick up the Second Edition above.</p>
+    </div>
+  </section>
+</div>
