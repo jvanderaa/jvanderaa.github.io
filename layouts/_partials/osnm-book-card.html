@@ -1,0 +1,20 @@
+{{- /*
+  Compact OSNM 2nd Edition card.
+  Context dict: content (utm_content value), title, text, button (optional).
+*/ -}}
+{{- $cover := resources.Get "images/books/osnm2-cover.png" -}}
+<aside class="osnm-card not-prose">
+  {{- with $cover }}
+    {{- $one := .Resize "200x webp q85" }}
+    {{- $two := .Resize "400x webp q85" }}
+    <a class="osnm-card__cover" href="{{ partial "osnm-url.html" $.content | htmlUnescape | safeHTML }}" tabindex="-1" aria-hidden="true">
+      <img src="{{ $one.RelPermalink }}" srcset="{{ $one.RelPermalink }} 1x, {{ $two.RelPermalink }} 2x" width="{{ $one.Width }}" height="{{ $one.Height }}" alt="" loading="lazy">
+    </a>
+  {{- end }}
+  <div class="osnm-card__body">
+    <p class="osnm-card__kicker">My book</p>
+    <p class="osnm-card__title">{{ .title }}</p>
+    <p class="osnm-card__text">{{ .text }}</p>
+    <a class="osnm-card__btn" href="{{ partial "osnm-url.html" .content | htmlUnescape | safeHTML }}">{{ .button | default "Get the book" }}</a>
+  </div>
+</aside>

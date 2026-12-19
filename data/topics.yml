@@ -1,0 +1,89 @@
+# Curated Topics page (/topics/). Rendered by layouts/topics.html.
+#
+# Each group has a title, an optional short text, and a list of items.
+# An item is one of:
+#   tag:   a tag slug. Label and post count come from the tag itself.
+#   tags:  several tag slugs shown as one merged label (label required).
+#          The count is the number of distinct posts across those tags.
+#          Each underlying tag keeps its own /tags/... page and link.
+#   url:   any site page, with a label and an optional meta text.
+#   posts: a list of post slugs, listed newest first. Used for topics that
+#          have no tag of their own, such as Observability.
+# bookCard: true ends the group with the OSNM 2nd Edition card.
+groups:
+  - title: Observability
+    text: Metrics, logs, and dashboards from open source tools.
+    posts:
+      - osnm2
+      - osnm2-translations
+      - firewall-tables
+      - book-open-source-network-management
+      - homeassistant-prometheus
+    bookCard: true
+
+  - title: Network automation
+    items:
+      - tag: ansible
+      - tag: automation
+      - tag: netdevops
+      - tag: python
+      - tag: nornir
+      - tag: netmiko
+      - tags: [network-simulation, network-simulator]
+        label: Network simulation
+
+  - title: Source of truth
+    items:
+      - tag: nautobot
+      - tag: netbox
+      - tags: [ssot, sourceoftruth]
+        label: Source of truth
+      - tag: design-builder
+      - tag: jobs
+
+  - title: Vendors and platforms
+    items:
+      - tag: cisco
+      - tag: arista
+      - tag: juniper
+      - tag: meraki
+
+  - title: AI and agents
+    items:
+      - tag: ai
+      - tag: agents
+      - tag: openclaw
+      - tag: local_ai
+      - tag: chatgpt
+
+  - title: Books and writing
+    items:
+      - tag: book
+      - tag: open-source
+      - url: /book/
+        label: All books
+
+  - title: Talks and conferences
+    items:
+      - url: /about/#speaking
+        label: Speaking history
+        meta: 2020 to 2026
+      - tag: autocon
+      - tag: automation_events
+
+  - title: About this blog
+    items:
+      - tag: blog
+
+# Series shown on the Topics page and as previous/next navigation on each
+# post in the series. Posts are listed by slug, in reading order.
+series:
+  - id: ai
+    title: "AI: living with agents"
+    text: Five posts from February and March 2026 about working with an AI assistant.
+    posts:
+      - welcome-ai-01
+      - welcome-ai-initializing
+      - ai-car-service-translator
+      - ai-rss-fix
+      - local-inference-memory
