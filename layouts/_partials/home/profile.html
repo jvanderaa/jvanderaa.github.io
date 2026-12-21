@@ -2,7 +2,7 @@
   Site override of Congo's home/profile.html (theme v2.14.0).
   Blog refresh: left-aligned intro next to an OSNM 2nd Edition book card,
   the "Start here" row (data/start_here.yml), then one featured post and a
-  dated list of recent posts.
+  list of recent posts, each with its feature image, date and summary.
 */ -}}
 {{- $author := site.Language.Params.Author -}}
 {{- $cover := resources.Get "images/books/osnm2-cover.png" -}}
@@ -102,10 +102,20 @@
       <h2 id="home-recent-title" class="home-section-title">Recent posts</h2>
       <ul class="home-list">
         {{ range . }}
-          <li class="home-list__item">
-            <time class="home-list__date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
-            <a class="home-list__title" href="{{ .RelPermalink }}">{{ .Title | emojify }}</a>
-            <span class="home-list__read">{{ .ReadingTime }} min</span>
+          {{ $thumb := (.Resources.ByType "image").GetMatch (.Params.feature | default "*feature*") }}
+          <li class="home-list__item{{ if not $thumb }} home-list__item--noimage{{ end }}">
+            {{ with $thumb }}
+              {{ $one := .Fill "320x180 smart webp q80" }}
+              {{ $two := .Fill "640x360 smart webp q80" }}
+              <a class="home-list__image" href="{{ $.RelPermalink }}" tabindex="-1" aria-hidden="true">
+                <img src="{{ $one.RelPermalink }}" srcset="{{ $one.RelPermalink }} 1x, {{ $two.RelPermalink }} 2x" width="{{ $one.Width }}" height="{{ $one.Height }}" alt="" loading="lazy">
+              </a>
+            {{ end }}
+            <div class="home-list__body">
+              <a class="home-list__title" href="{{ .RelPermalink }}">{{ .Title | emojify }}</a>
+              <p class="home-list__meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time> &middot; {{ .ReadingTime }} min read</p>
+              {{ with .Summary }}<p class="home-list__summary">{{ . | plainify | htmlUnescape | emojify }}</p>{{ end }}
+            </div>
           </li>
         {{ end }}
       </ul>
