@@ -14,6 +14,7 @@ hugo --gc --minify                                 # production build (what CI r
 hugo new content content/posts/YYYY/YourTitle/index.md   # scaffold a new post
 go run ./cmd/check-more-tag content/posts          # verify posts have a <!-- more --> summary break
 python3 .github/scripts/check-internal-links.py public  # after hugo --gc --minify: every internal link must resolve
+python3 .github/scripts/check-em-dashes.py             # fail if the branch adds an em-dash to content (compares with origin/main)
 go test ./tests/callouts/                          # build a fixture post and check the callout HTML (needs hugo)
 ```
 
@@ -42,4 +43,5 @@ The theme is loaded two ways: Hugo modules (`config/_default/module.toml` + `go.
 
 | Rule | Enforced by |
 | --- | --- |
-| Internal links (`/slug/` or `https://josh-v.com/...`) must resolve to a built page or a `static/_redirects` rule | `.github/scripts/check-internal-links.py`, run in `test-build.yml` |
+| Internal links (`/slug/` or `https://josh-v.com/...`) must resolve to a built page or a `static/_redirects` rule | `.github/scripts/check-internal-links.py` (not wired into `test-build.yml` yet) |
+| No em-dashes (U+2014) in new post or page prose (the `— Josh` sign-off is fine) | `.github/scripts/check-em-dashes.py` (not wired into `test-build.yml` yet) |
