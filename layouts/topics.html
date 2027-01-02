@@ -22,7 +22,7 @@
               {{ $want := . }}
               {{ $found := slice }}
               {{ range $posts }}
-                {{ if in $want .Params.slug }}{{ $found = $found | append . }}{{ end }}
+                {{ if in $want .Slug }}{{ $found = $found | append . }}{{ end }}
               {{ end }}
               {{ range $found.ByDate.Reverse }}
                 <li><a href="{{ .RelPermalink }}"><span>{{ .Title }}</span><span class="topics-list__meta">{{ .Date.Format "2006-01-02" }}</span></a></li>
@@ -73,7 +73,7 @@
         </div>
         <ol class="series-box__list">
           {{ range .posts }}
-            {{ with index (where $posts "Params.slug" "in" (slice .)) 0 }}
+            {{ with index (where $posts "Slug" "in" (slice .)) 0 }}
               <li><a href="{{ .RelPermalink }}">{{ .Title }}</a><span class="topics-list__meta">{{ .Date.Format "2006-01-02" }}</span></li>
             {{ else }}
               {{ warnf "topics: series post %q not found" . }}
